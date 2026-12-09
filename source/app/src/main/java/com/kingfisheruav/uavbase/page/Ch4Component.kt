@@ -111,6 +111,7 @@ import java.util.Locale
 internal fun ch4ChartBox(dragHandle: Modifier) {
     val payloadInfoVm = PayloadInfoVmLocal.current
     val context = LocalContext.current
+    val methaneHealth by payloadInfoVm.methaneHealth.collectAsStateWithLifecycle()
 
     // 图表数据
     val lineChartDataCh4 by payloadInfoVm.lineChartDataCh4.observeAsState(initial = emptyList());
@@ -207,7 +208,7 @@ internal fun ch4ChartBox(dragHandle: Modifier) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(stringResource(R.string.flight_chart), color = Color.White, fontSize = 12.sp, maxLines = 1)
+            Text(methaneHealth.message(context).ifEmpty { stringResource(R.string.flight_chart) }, color = Color.White, fontSize = 12.sp, maxLines = 1)
             Icon(painterResource(R.drawable.icon_drag_24), contentDescription = null,
                 tint = Color.White, modifier = Modifier.size(16.dp))
         }
@@ -252,7 +253,7 @@ internal fun ch4ChartBox(dragHandle: Modifier) {
 
     }
 
-    LaunchedEffect(lineChartDataCh4) {
+    LaunchedEffect(lineChartDataCh4, lineChartDataCd) {
         if (lineChart != null) {
             val lineDataList = mutableListOf<ILineDataSet>()
             lineChartKey.forEach {

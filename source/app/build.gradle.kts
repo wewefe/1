@@ -68,6 +68,8 @@ android {
     }
 
     defaultConfig {
+        buildConfigField("boolean", "METHANE_LOCAL_RECOVERY",
+            providers.gradleProperty("methaneLocalRecovery").orNull?.toBooleanStrict()?.toString() ?: "true")
         applicationId = "com.kingfisheruav.uavbase"
         minSdk = 26
         targetSdk = 34

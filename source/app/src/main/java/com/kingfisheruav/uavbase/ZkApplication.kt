@@ -10,6 +10,12 @@ import android.net.NetworkCapabilities
 import android.os.Bundle
 import androidx.lifecycle.ViewModelStore
 import com.kingfisheruav.uavbase.services.MsdkRepository
+import com.kingfisheruav.uavbase.repository.PayloadRepository
+import dagger.Lazy
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import com.kingfisheruav.uavbase.utils.PilotActivityTracker
 import com.kingfisheruav.uavbase.utils.AppLog
 import com.kingfisheruav.uavbase.utils.LogUtil
@@ -27,6 +33,8 @@ class ZkApplication: Application() {
 
     @Inject
     lateinit var msdkRepository: MsdkRepository
+
+    @Inject lateinit var pilotPayload: Lazy<PayloadRepository>
 
     companion object {
         private const val DEFAULT_PLUGIN_ACTIVITY = "com.kingfisheruav.uavbase.MainActivity"
@@ -228,6 +236,24 @@ class ZkApplication: Application() {
         // 定义后端服务地址
         ConfigConstant.initServerConfig(applicationContext)
         GeoidManager.getInstance().init(this)
+
+        // Pilot can launch just its client service, without the activity/foreground service that
+        // would normally instantiate the payload repository. Only activate it for a real Pilot link.
+        val isMainProcess = if (android.os.Build.VERSION.SDK_INT >= 28) {
+            getProcessName() == applicationInfo.processName
+        } else {
+            val manager = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+            manager.runningAppProcesses?.any {
+                it.pid == android.os.Process.myPid() && it.processName == applicationInfo.processName
+            } == true
+        }
+        if (isMainProcess) {
+            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+                msdkRepository.pilotSession.collect { session ->
+                    if (session != 0L) pilotPayload.get().startRuntime("Pilot connected")
+                }
+            }
+        }
 
 //        checkAndRegister()
 

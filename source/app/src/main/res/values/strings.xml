@@ -644,4 +644,12 @@
     <string name="preview_export">Export diagnostics</string>
     <string name="preview_saved">Preview diagnostics saved</string>
     <string name="preview_save_failed">Could not save preview diagnostics</string>
+    <string name="methane_wait_payload">Waiting for payload</string>
+    <string name="methane_wait_data">Waiting for samples</string>
+    <string name="methane_wait_frame">Waiting for a valid sample</string>
+    <string name="methane_wait_light">Waiting for light intensity</string>
+    <string name="methane_wait_concentration">Waiting for methane</string>
+    <string name="methane_data_stale">Last sample %1$d s ago</string>
+    <string name="methane_check_link">Check payload or re-enable the plugin</string>
+    <string name="methane_incompatible">Incompatible Pilot version</string>
 </resources>

@@ -1,6 +1,10 @@
 package com.kingfisheruav.uavbase.repository
 
 import android.content.Context
+import android.os.SystemClock
+import com.kingfisheruav.uavbase.BuildConfig
+import dji.open.pilot.client.manager.ServerState
+import dji.v5.manager.aircraft.payload.data.PayloadBasicInfo
 import com.kingfisheruav.uavbase.components.gimbal.PositionManager
 import com.kingfisheruav.uavbase.db.entity.LocalMetharenDO
 import com.kingfisheruav.uavbase.db.entity.MessageRetryDO
@@ -56,7 +60,9 @@ import dji.v5.common.error.IDJIError
 import dji.v5.manager.KeyManager
 import dji.v5.manager.aircraft.payload.PayloadCenter
 import dji.v5.manager.aircraft.payload.PayloadIndexType
-import dji.v5.manager.aircraft.payload.listener.PayloadDataListener
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import dji.v5.ux.mapkit.core.models.DJILatLng
 import dji.v5.ux.util.SharedPreferencesManager
 import kotlinx.coroutines.CoroutineScope
@@ -77,10 +83,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import java.nio.charset.Charset
 import java.text.SimpleDateFormat
+import java.util.concurrent.ConcurrentHashMap
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.random.Random
@@ -108,7 +114,7 @@ class PayloadRepository @Inject constructor(
      * 开机期间保存的负载名称(有效名称)
      *
      */
-    var tmpPayloadNameMap = mutableMapOf<ComponentIndexType, String>()
+    val tmpPayloadNameMap = ConcurrentHashMap<ComponentIndexType, String>()
 
     /**
      * 负载角度调整中
@@ -149,8 +155,8 @@ class PayloadRepository @Inject constructor(
     private var scope = createRuntimeScope()
     private val payloadOfflineConfirmJobs = mutableMapOf<ComponentIndexType, Job>()
     private val payloadOfflineConfirmDelayMs = 10_000L
-    private val cameraConnectedIndexes = mutableSetOf<ComponentIndexType>()
-    private val payloadBasicInfoConnectedIndexes = mutableSetOf<ComponentIndexType>()
+    private val cameraConnectedIndexes = ConcurrentHashMap.newKeySet<ComponentIndexType>()
+    private val payloadBasicInfoConnectedIndexes = ConcurrentHashMap.newKeySet<ComponentIndexType>()
 
     /**
      * 负载甲烷数据最新记录
@@ -213,15 +219,6 @@ class PayloadRepository @Inject constructor(
 
 
     /**
-     * 负载监听消息：最后一次消息和时间
-     */
-    private val _payloadLastMsgMap = mutableMapOf<ComponentIndexType, ByteArray>()
-    private val _payloadLastMsgTimeMap = mutableMapOf<ComponentIndexType, Long>()
-
-    // 甲烷负载消息缓冲区
-    private val payloadCh4MsgBuffer = StringBuilder()
-
-    /**
      * 多云台同步
      */
     private val _multiGimbalSync = MutableStateFlow(false)
@@ -256,13 +253,15 @@ class PayloadRepository @Inject constructor(
      * 同步ch4负载信息job
      */
     private val debounceJobs = mutableMapOf<ComponentIndexType, Job>()
-    private val payloadDataLastReceivedAt = ConcurrentHashMap<PayloadIndexType, Long>()
-    private val payloadDataListenerBoundAt = ConcurrentHashMap<PayloadIndexType, Long>()
-    private val payloadManagerInitAttempted = ConcurrentHashMap<PayloadIndexType, Boolean>()
-    // DJI's official sample keeps a strong reference to the listener and removes that exact
-    // instance. Do the same here; repeatedly clearing all listeners can race the PSDK channel.
-    private val payloadDataListeners = ConcurrentHashMap<PayloadIndexType, PayloadDataListener>()
-
+    private val receiveDispatcher = Dispatchers.IO.limitedParallelism(1)
+    private var subscriptions: MethaneSubscriptions<PayloadIndexType>? = null
+    private var displayGeneration = 0L
+    private var displayPort: PayloadIndexType? = null
+    private var displayManager: dji.v5.manager.interfaces.IPayloadManager? = null
+    private val _liveFrame = MutableStateFlow(MethaneLiveFrame(0, null))
+    internal val liveFrame = _liveFrame.asStateFlow()
+    private val _methaneHealth = MutableStateFlow(MethaneHealth(MethanePhase.WAITING_PAYLOAD))
+    internal val methaneHealth = _methaneHealth.asStateFlow()
 
     init {
         startRuntime("init")
@@ -273,7 +272,7 @@ class PayloadRepository @Inject constructor(
     }
 
     @Synchronized
-    private fun startRuntime(source: String) {
+    internal fun startRuntime(source: String) {
         if (!runtimeState.markRuntimeStarted()) {
             AppLog.d(TAG, "payload runtime already started source=$source")
             return
@@ -322,23 +321,17 @@ class PayloadRepository @Inject constructor(
             subMultiGimbalSync()
         }
 
-        scope.launch {
-            while (true) {
-                delay(5_000L)
-                val payloadIndex = _ch4Payload.value?.payloadIndexType ?: continue
-                val lastActivity = maxOf(
-                    payloadDataLastReceivedAt[payloadIndex] ?: 0L,
-                    payloadDataListenerBoundAt[payloadIndex] ?: 0L
-                )
-                if (System.currentTimeMillis() - lastActivity >= 8_000L) {
-                    if (payloadManagerInitAttempted.putIfAbsent(payloadIndex, true) == null) {
-                        AppLog.w(TAG, "payload data silent; initialize and rebind once payload=$payloadIndex")
-                        PayloadCenter.getInstance().payloadManager[payloadIndex]?.init()
-                        AppLog.i(TAG, "payload manager explicitly initialized payload=$payloadIndex")
-                        bindPayloadDataListener(payloadIndex, replaceExisting = true)
-                    } else {
-                        AppLog.w(TAG, "payload data channel still silent payload=$payloadIndex")
-                    }
+        val runtime = scope
+        runtime.launch(receiveDispatcher) {
+            combine(msdkRepository.pilotSession, msdkRepository.registerState,
+                flightRepository.flightControllerConnection, msdkRepository.pilotServerState
+            ) { session, registered, flight, pilot ->
+                (if (registered && flight) session else 0L) to (pilot == ServerState.INCOMPATIBLE)
+            }.distinctUntilChanged().collectLatest { (session, _) ->
+                if (session == 0L) {
+                    resetLiveDisplay(0L, waitingHealth())
+                } else {
+                    runMethaneSession(session, runtime)
                 }
             }
         }
@@ -366,17 +359,24 @@ class PayloadRepository @Inject constructor(
     }
 
     private fun cancelPayloadOfflineConfirm(index: ComponentIndexType) {
-        payloadOfflineConfirmJobs.remove(index)?.cancel()
+        synchronized(payloadOfflineConfirmJobs) { payloadOfflineConfirmJobs.remove(index)?.cancel() }
     }
 
     private fun schedulePayloadOfflineConfirm(index: ComponentIndexType, source: String) {
-        cancelPayloadOfflineConfirm(index)
-        payloadOfflineConfirmJobs[index] = scope.launch {
-            delay(payloadOfflineConfirmDelayMs)
-            AppLog.d(TAG, "confirm payload offline $index from $source")
-            LogUtil.recordLog("payload_offline_confirmed index=$index source=$source")
-            removePayload(index)
-            payloadOfflineConfirmJobs.remove(index)
+        val session = msdkRepository.pilotSession.value
+        synchronized(payloadOfflineConfirmJobs) {
+            payloadOfflineConfirmJobs.remove(index)?.cancel()
+            payloadOfflineConfirmJobs[index] = scope.launch(receiveDispatcher) {
+                delay(payloadOfflineConfirmDelayMs)
+                synchronized(payloadOfflineConfirmJobs) {
+                    if (payloadOfflineConfirmJobs[index] !== coroutineContext[Job]) return@launch
+                    payloadOfflineConfirmJobs.remove(index)
+                    if (source == "payload_basic_info" && session != msdkRepository.pilotSession.value) return@launch
+                    AppLog.d(TAG, "confirm payload offline $index from $source")
+                    LogUtil.recordLog("payload_offline_confirmed index=$index source=$source")
+                    removePayload(index)
+                }
+            }
         }
     }
 
@@ -962,28 +962,26 @@ class PayloadRepository @Inject constructor(
                 }
         }
 
-        // 添加负载监听器
-        // 注册负载监听器
-        PayloadCenter.getInstance().payloadManager.forEach { payloadIndex, payloadManager ->
-            AppLog.d(TAG, "payloadManager add basicinfolistener $payloadIndex")
-            // 注册每一个负载的basicInfo监听器
-            payloadManager.addPayloadBasicInfoListener{ basicInfo ->
-                AppLog.d(TAG, "payloadManager1 basicInfo Payloadresult $payloadIndex $basicInfo")
-                try {
-                    val componentIndex = ComponentIndexType.find(payloadIndex.value())
+        refreshPayloadSnapshot()
+    }
 
-                    var sourcePayloadProductName = basicInfo.payloadProductName
-                    // 此处增加冗余处理，即时设备离线。如果productName不是null 且不是paylaod默认名称，则定义到payloadRepository.tmpPayloadNameMap
-                    if (!sourcePayloadProductName.isNullOrBlank() && sourcePayloadProductName != CameraType
-                        .PAYLOAD.name) {
-                        defineTmpPayloadName(componentIndex, sourcePayloadProductName)
-                    }
+    private fun onPayloadBasicInfo(payloadIndex: PayloadIndexType, basicInfo: PayloadBasicInfo, replay: Boolean) {
+        AppLog.d(TAG, "payloadManager1 basicInfo Payloadresult $payloadIndex $basicInfo")
+        try {
+            val componentIndex = ComponentIndexType.find(payloadIndex.value())
 
-                    // 如果负载连接，则添加后续逻辑
-                    if (basicInfo.isConnected) {
-                        payloadBasicInfoConnectedIndexes.add(componentIndex)
-                        cancelPayloadOfflineConfirm(componentIndex)
-                        // 定义产品名称
+            val sourcePayloadProductName = basicInfo.payloadProductName
+            // 此处增加冗余处理，即时设备离线。如果productName不是null 且不是paylaod默认名称，则定义到payloadRepository.tmpPayloadNameMap
+            if (!sourcePayloadProductName.isNullOrBlank() && sourcePayloadProductName != CameraType
+                .PAYLOAD.name) {
+                defineTmpPayloadName(componentIndex, sourcePayloadProductName)
+            }
+
+            // 如果负载连接，则添加后续逻辑
+            if (basicInfo.isConnected) {
+                payloadBasicInfoConnectedIndexes.add(componentIndex)
+                cancelPayloadOfflineConfirm(componentIndex)
+                // 定义产品名称
 //                        var productName = CameraType.PAYLOAD.name
 //                        if (!sourcePayloadProductName.isNullOrBlank()) {
 //                            productName = sourcePayloadProductName
@@ -992,88 +990,264 @@ class PayloadRepository @Inject constructor(
 //                        tmpPayloadNameMap[componentIndex]?.let{
 //                            productName = it
 //                        }
-                        var productName = tmpPayloadNameMap[componentIndex]
-                            ?: if (!sourcePayloadProductName.isNullOrBlank()) {
-                                sourcePayloadProductName
-                            } else {
-                                CameraType.PAYLOAD.name
-                            }                        // 判断是否甲烷设备，定义甲烷的负载位置
-                        checkCh4Payload(componentIndex, productName)
-
-                        val sourcePayload = _payloadMap.value[componentIndex]
-                        if (sourcePayload != null) {
-                            val newComponentName = componentTransName(componentIndex)
-                            // 增加判断是否有更新，如果没有更新，则不进行变更
-                            if (sourcePayload.componentIndexType == componentIndex &&
-                                sourcePayload.payloadIndexType == payloadIndex
-                                && sourcePayload.productName == productName
-                                && sourcePayload.payloadIndexName == newComponentName
-                                && sourcePayload.payloadBasicInfo == basicInfo) {
-                                return@addPayloadBasicInfoListener
-                            }
-                            // 更新
-                            updatePayload(componentIndex) { payloadDTO ->
-                                payloadDTO.copy(
-                                    isConnected = true,
-                                    isReady = true,
-                                    componentIndexType = componentIndex,
-                                    payloadIndexType = payloadIndex,
-                                    productName = productName,
-                                    payloadIndexName = newComponentName,
-                                    payloadBasicInfo = basicInfo
-                                )
-                            }
-                        } else {
-                            // 添加
-                            putPayload(PayloadDTO(
-                                isConnected = true,
-                                isReady = true,
-                                componentIndexType = ComponentIndexType.find(payloadIndex.value()),
-                                payloadIndexType = payloadIndex,
-                                productName = productName,
-                                payloadIndexName = componentTransName(componentIndex),
-                                payloadBasicInfo = basicInfo
-                            ))
-                        }
-
-
+                var productName = tmpPayloadNameMap[componentIndex]
+                    ?: if (!sourcePayloadProductName.isNullOrBlank()) {
+                        sourcePayloadProductName
                     } else {
-                        if (payloadBasicInfoConnectedIndexes.contains(componentIndex)) {
-                            schedulePayloadOfflineConfirm(componentIndex, "payload_basic_info")
-                        }
-                    }
-                    AppLog.d(TAG, "payloadManageraaaa basicInfo end $payloadIndex $basicInfo")
+                        CameraType.PAYLOAD.name
+                    }                        // 判断是否甲烷设备，定义甲烷的负载位置
+                checkCh4Payload(componentIndex, productName)
 
-                } catch (e: Exception) {
-                    AppLog.e(TAG, "payloadManager basicInfo error $e")
+                val sourcePayload = _payloadMap.value[componentIndex]
+                if (sourcePayload != null) {
+                    val newComponentName = componentTransName(componentIndex)
+                    // 增加判断是否有更新，如果没有更新，则不进行变更
+                    if (sourcePayload.componentIndexType == componentIndex &&
+                        sourcePayload.payloadIndexType == payloadIndex
+                        && sourcePayload.productName == productName
+                        && sourcePayload.payloadIndexName == newComponentName
+                        && sourcePayload.payloadBasicInfo == basicInfo) {
+                        return
+                    }
+                    // 更新
+                    val sameDeviceReplay = replay && sourcePayload.isConnected && sourcePayload.productName == productName &&
+                        sourcePayload.payloadBasicInfo?.serialNumber == basicInfo.serialNumber
+                    updatePayload(componentIndex, initialize = !sameDeviceReplay) { payloadDTO ->
+                        payloadDTO.copy(
+                            isConnected = true,
+                            isReady = true,
+                            componentIndexType = componentIndex,
+                            payloadIndexType = payloadIndex,
+                            productName = productName,
+                            payloadIndexName = newComponentName,
+                            payloadBasicInfo = basicInfo
+                        )
+                    }
+                } else {
+                    // 添加
+                    putPayload(PayloadDTO(
+                        isConnected = true,
+                        isReady = true,
+                        componentIndexType = ComponentIndexType.find(payloadIndex.value()),
+                        payloadIndexType = payloadIndex,
+                        productName = productName,
+                        payloadIndexName = componentTransName(componentIndex),
+                        payloadBasicInfo = basicInfo
+                    ))
                 }
 
-            }
 
-            bindPayloadDataListener(payloadIndex, replaceExisting = false)
+            } else {
+                if (payloadBasicInfoConnectedIndexes.contains(componentIndex)) {
+                    schedulePayloadOfflineConfirm(componentIndex, "payload_basic_info")
+                }
+            }
+            AppLog.d(TAG, "payloadManageraaaa basicInfo end $payloadIndex $basicInfo")
+
+        } catch (e: Exception) {
+            AppLog.e(TAG, "payloadManager basicInfo error $e")
         }
-        refreshPayloadSnapshot()
+
     }
 
-    private fun bindPayloadDataListener(payloadIndex: PayloadIndexType, replaceExisting: Boolean) {
-        val payloadManager = PayloadCenter.getInstance().payloadManager[payloadIndex] ?: run {
-            AppLog.w(TAG, "bind payload data listener skipped: manager missing payload=$payloadIndex")
-            return
+    private fun eligibleSession(): Long =
+        if (msdkRepository.registerState.value && flightRepository.flightControllerConnection.value)
+            msdkRepository.pilotSession.value else 0L
+
+    private fun waitingHealth() = MethaneHealth(
+        if (msdkRepository.pilotServerState.value == ServerState.INCOMPATIBLE) MethanePhase.INCOMPATIBLE
+        else MethanePhase.WAITING_PAYLOAD
+    )
+
+    private suspend fun runMethaneSession(session: Long, runtime: CoroutineScope) {
+        val enabled = context.getSharedPreferences("methane_reception", Context.MODE_PRIVATE)
+            .getBoolean("local_recovery", BuildConfig.METHANE_LOCAL_RECOVERY)
+        val owned = MethaneSubscriptions(runtime, receiveDispatcher, session,
+            { eligibleSession() == session }, ::onPayloadBasicInfo, ::onPortData,
+            { PayloadCenter.getInstance().payloadManager })
+        subscriptions = owned
+        resetLiveDisplay(session, waitingHealth())
+        val start = SystemClock.elapsedRealtime()
+        var nextDiscovery = start
+        var lastReport = start
+        var reportedTimeout = false
+        var reportedSnapshot = false
+        val pilotVersion = runCatching {
+            context.packageManager.getPackageInfo("com.dji.industry.pilot", 0).versionName
+        }.getOrNull()
+        LogUtil.recordLog("methane_session_start session=$session recovery=$enabled sdk=${msdkRepository.msdkVersion.value} pilot=$pilotVersion")
+        try {
+            while (eligibleSession() == session) {
+                val now = SystemClock.elapsedRealtime()
+                try {
+                    if (now >= nextDiscovery) {
+                        val first = nextDiscovery == start
+                        nextDiscovery = now + if (first) 3_000 else 10_000
+                        owned.discover()
+                        if (!first && candidateIndex() == null) {
+                            // Only inspect a newly available camera. Re-applying every known camera
+                            // would repeat its gimbal/version listeners and payload initialization.
+                            ComponentIndexType.entries.filter { it !in _payloadMap.value }.forEach { index ->
+                                if (KeyManager.getInstance().getValue(KeyTools.createKey(CameraKey.KeyConnection, index)) == true)
+                                    applyCameraOnlineSnapshot(index)
+                            }
+                        }
+                    }
+                    val index = candidateIndex()
+                    val port = owned[index]
+                    selectDisplayPort(session, index)
+                    val health = when {
+                        index == null -> waitingHealth()
+                        port != null -> port.reception.health(now)
+                        now - start >= 30_000 -> MethaneHealth(MethanePhase.CHECK_LINK)
+                        else -> MethaneHealth(MethanePhase.WAITING_DATA)
+                    }
+                    updateHealth(session, health)
+                    val age = now - start
+                    val timeout = !reportedTimeout && index != null && age >= 10_000 && port?.reception?.receivedBoth != true
+                    val snapshot = !reportedSnapshot && index != null && age >= 30_000 && health.phase != MethanePhase.LIVE
+                    if (timeout || snapshot || now - lastReport >= 60_000) {
+                        val reception = port?.reception
+                        LogUtil.recordLog("methane_status session=$session port=$index elapsed=$age phase=${health.phase}" +
+                            " raw=${reception?.rawCount} bytes=${reception?.rawBytes} frames=${reception?.validFrames}" +
+                            " complete=${reception?.completeFrames} control=${reception?.controlFrames} empty=${reception?.emptySamples} invalidIdentity=${reception?.invalidIdentity}" +
+                            " parseErrors=${reception?.parseErrors} attempts=${reception?.recoveryAttempts} generation=$displayGeneration")
+                        if (timeout) reportedTimeout = true
+                        if (snapshot) reportedSnapshot = true
+                        lastReport = now
+                    }
+                    if (port != null && port.reception.takeRecoveryAttempt(now, enabled)) {
+                        LogUtil.recordLog("methane_rebind session=$session port=$index attempt=${port.reception.recoveryAttempts}")
+                        owned.rebind(port, legacy = !enabled)
+                    }
+                } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    AppLog.w(TAG, "methane discovery session=$session: ${e.message}")
+                }
+                delay(500)
+            }
+        } finally {
+            owned.close()
+            if (subscriptions === owned) {
+                subscriptions = null
+                displayPort = null
+                displayManager = null
+                resetLiveDisplay(session, waitingHealth())
+            }
         }
-        val previousListener = payloadDataListeners[payloadIndex]
-        if (previousListener != null && !replaceExisting) {
-            return
+    }
+
+    private fun candidateIndex(): PayloadIndexType? {
+        _ch4ComponentIndex.value?.let { return PayloadIndexType.find(it.value()) }
+        // A generic payload camera is a discovery hint, not a verified methane device.
+        return _payloadMap.value.values.singleOrNull { it.cameraType == CameraType.PAYLOAD }?.payloadIndexType
+    }
+
+    private fun selectDisplayPort(session: Long, index: PayloadIndexType?) {
+        val next = subscriptions?.get(index)
+        if (displayPort == index && displayManager === next?.manager) return
+        subscriptions?.get(displayPort)?.fragments?.reset()
+        next?.fragments?.reset()
+        displayPort = index
+        displayManager = next?.manager
+        resetLiveDisplay(session, waitingHealth())
+    }
+
+    private fun resetLiveDisplay(session: Long, health: MethaneHealth) {
+        _liveFrame.value = MethaneLiveFrame(++displayGeneration, null)
+        _methaneHealth.value = health
+        msdkRepository.setMethaneFloatingHealth(session, health, reset = true)
+    }
+
+    private fun updateHealth(session: Long, health: MethaneHealth) {
+        val previous = _methaneHealth.value
+        if (previous == health) return
+        if (health.phase == MethanePhase.STALE && previous.phase != MethanePhase.STALE) {
+            resetLiveDisplay(session, health)
+        } else {
+            _methaneHealth.value = health
+            msdkRepository.setMethaneFloatingHealth(session, health, reset = false)
         }
-        previousListener?.let(payloadManager::removePayloadDataListener)
-        val componentIndex = ComponentIndexType.find(payloadIndex.value())
-        val listener = PayloadDataListener { payloadData ->
-            payloadDataLastReceivedAt[payloadIndex] = System.currentTimeMillis()
-            handlePayloadData(payloadData, componentIndex)
+    }
+
+    private fun publishLive(record: Ch4PayloadJsonDTO) {
+        val session = subscriptions?.session ?: return
+        if (eligibleSession() != session) return
+        if (record.ch4.isEmpty() && record.cd.isEmpty()) return
+        _liveFrame.value = _liveFrame.value.next(record, _methaneHealth.value.phase)
+        msdkRepository.updatePilotFloatingTelemetry(session, record)
+    }
+
+    private fun onPortData(port: MethaneSubscriptions.Port<PayloadIndexType>, bytes: ByteArray) {
+        val index = ComponentIndexType.find(port.index.value())
+        val text = bytes.toString(Charsets.UTF_8)
+        if (index == _ch4ComponentIndex.value) {
+            selectDisplayPort(subscriptions?.session ?: return, port.index)
+            if (text.startsWith(PAYLOAD_MSG_PREFIX_NEW_MDEIA)) {
+                port.reception.controlFrames++
+                _mediaFileMsg.value = text
+                return
+            }
+            if (text.startsWith(PAYLOAD_MSG_PREFIX_PAYLOAD_VERSION)) {
+                port.reception.controlFrames++
+                updatePayloadVersion(index, text.removePrefix("$PAYLOAD_MSG_PREFIX_PAYLOAD_VERSION,").trim())
+                return
+            }
         }
-        payloadDataListeners[payloadIndex] = listener
-        payloadManager.addPayloadDataListener(listener)
-        payloadDataListenerBoundAt[payloadIndex] = System.currentTimeMillis()
-        AppLog.i(TAG, "payload data listener bound payload=$payloadIndex replace=$replaceExisting")
+        port.fragments.append(text) { json ->
+            port.reception.completeFrames++
+            val known = index == _ch4ComponentIndex.value
+            if (!known && _ch4ComponentIndex.value != null) return@append
+            if (!known && (!json.contains("\"base\"") || (!json.contains("\"ch4\"") && !json.contains("\"cd\"")))) return@append
+            val record = Ch4PayloadJsonDTO.parseFromJson(json, allowSingleChannel = true)
+            if (record == null) {
+                port.reception.parseErrors++
+                return@append
+            }
+            if (record.ch4.isEmpty() && record.cd.isEmpty()) {
+                port.reception.emptySamples++
+                return@append
+            }
+            if (!known) {
+                if (record.getOrderId()?.toIntOrNull() == null || record.getVersion().isNullOrBlank()) {
+                    port.reception.invalidIdentity++
+                    return@append
+                }
+                val name = redefineCh4PayloadName(CameraType.PAYLOAD.name)
+                checkCh4Payload(index, name)
+                if (index !in _payloadMap.value) {
+                    putPayload(PayloadDTO(isConnected = true, isReady = true, componentIndexType = index,
+                        payloadIndexType = port.index, productName = name, payloadIndexName = componentTransName(index)))
+                } else {
+                    updatePayload(index) { it.copy(productName = name) }
+                }
+            }
+            val session = subscriptions?.session ?: return@append
+            selectDisplayPort(session, port.index)
+            val now = SystemClock.elapsedRealtime()
+            if (port.reception.health(now).phase == MethanePhase.STALE) updateHealth(session, port.reception.health(now))
+            if (!port.reception.acceptFrame(record.getVersion(), record.getOrderId(), json, now)) return@append
+            val hadBoth = port.reception.receivedBoth
+            if (record.ch4.isNotEmpty() && port.reception.firstMethane == null) {
+                LogUtil.recordLog("methane_first_concentration session=$session port=${port.index} elapsed=${now - port.reception.startedAt}")
+            }
+            if (record.cd.isNotEmpty() && port.reception.firstLight == null) {
+                LogUtil.recordLog("methane_first_light session=$session port=${port.index} elapsed=${now - port.reception.startedAt}")
+            }
+            port.reception.sample(now, record.ch4.isNotEmpty(), record.cd.isNotEmpty())
+            updateHealth(session, port.reception.health(now))
+            if (!hadBoth && port.reception.receivedBoth) {
+                LogUtil.recordLog("methane_first_dual_sample session=$session port=${port.index} elapsed=${now-port.reception.startedAt}")
+            }
+            if (record.ch4.size == record.cd.size) {
+                acceptPairedRecord(record)
+            } else {
+                // History, uploads and alarms retain their paired-sample contract.
+                record.cleanCh4 = record.ch4.toMutableList()
+                record.cleanCd = record.cd.toMutableList()
+                publishLive(record)
+            }
+        }
     }
 
     private fun refreshPayloadSnapshot() {
@@ -1155,7 +1329,7 @@ class PayloadRepository @Inject constructor(
         if (productName == "RV1106" || productName == "BL-CH4" || productName.contains("甲烷")
             || productName.contains("CH4")
             || productName.contains("ch4") || productName.contains("GasVision", true)
-            || productName.contains("payload",true)
+
             ){
             isCh4Payload = true
         }
@@ -1218,115 +1392,6 @@ class PayloadRepository @Inject constructor(
         }
     }
 
-    /**
-     * 处理负载回传的数据
-     */
-    fun handlePayloadData(partRecord: ByteArray, componentIndexType: ComponentIndexType) {
-
-        val currentTimestamp = System.currentTimeMillis()
-        // 获得最后一条消息，最后一条消息的时间戳
-        val lastReceiveMsg = _payloadLastMsgMap[componentIndexType]
-        val lastReceiveTime = _payloadLastMsgTimeMap[componentIndexType]
-        // 增加判断数据重复：如果数据消息重复，且消息间隔相差50ms内。则丢弃第二条消息
-        if (lastReceiveMsg != null && lastReceiveTime != null && lastReceiveMsg.contentEquals(partRecord) && currentTimestamp -
-            lastReceiveTime < 50) {
-            return
-        }
-
-        _payloadLastMsgMap[componentIndexType] = partRecord
-        _payloadLastMsgTimeMap[componentIndexType] = currentTimestamp
-
-        // 如果是甲烷负载，则处理甲烷数据
-        if (_ch4ComponentIndex.value == componentIndexType) {
-            handleCh4PayloadData(partRecord)
-        }
-
-    }
-
-    /**
-     * 甲烷负载串口消息处理
-     */
-    fun handleCh4PayloadData(partRecord: ByteArray) {
-        val index = _ch4ComponentIndex.value ?: return
-        var partRecordStr = String(partRecord, Charset.defaultCharset())
-//       AppLog.d(TAG, "handlePayloadData debug : partData $partRecordStr")
-//        if (true) {
-//            return
-//        }
-        try {
-
-            if (partRecordStr.startsWith(PAYLOAD_MSG_PREFIX_NEW_MDEIA)) {
-                AppLog.d(TAG, "mediaFileMsg: payloadData $partRecordStr")
-                _mediaFileMsg.value = partRecordStr
-                return
-            }
-
-            if (partRecordStr.startsWith(PAYLOAD_MSG_PREFIX_PAYLOAD_VERSION)) {
-//                AppLog.i(TAG, "PsdkVersionMsg: payloadData $partRecordStr ${_payloadMap.value}")
-
-                val payloadVersion = partRecordStr.replace(ConstantUtil.PAYLOAD_MSG_PREFIX_PAYLOAD_VERSION+",", "").trim()
-                updatePayloadVersion(index, payloadVersion)
-
-                return
-            }
-
-            onReceiveCh4Msg(partRecordStr)
-        } catch (e: Exception) {
-            AppLog.e(
-                TAG,
-                "handlePayloadData error $partRecord $partRecordStr ${payloadCh4MsgBuffer.toString()}",
-                e
-            )
-        }
-    }
-
-    /**
-     * 甲烷负载消息后续处理
-     */
-    fun onReceiveCh4Msg(part:String) {
-//        AppLog.d(TAG, "onReceiveCh4Msg: $part")
-        synchronized(payloadCh4MsgBuffer) {
-            payloadCh4MsgBuffer.append(part)
-            tryParseCh4JsonFromBuffer()
-        }
-
-    }
-
-    fun tryParseCh4JsonFromBuffer() {
-        val text = payloadCh4MsgBuffer.toString()
-//        var level = 0
-        // 不判断json层级，只判断最后一个起始{  和下一个}
-        var startIndex = -1
-        for(i in text.indices) {
-            when (text[i]) {
-                '{' -> {
-                    startIndex = i
-//                    if (level == 0) startIndex = i
-//                    level++
-                }
-
-                '}' -> {
-//                    if (level > 0) {
-//                        level--
-//                    }
-                    if (startIndex != -1) {
-                        // 找到一个完整 JSON
-                        val jsonStr = text.substring(startIndex, i + 1)
-
-                        setPayloadRecord(jsonStr)
-
-                        // 移除已处理部分
-                        payloadCh4MsgBuffer.delete(0, i + 1)
-
-                        // 递归继续处理余下部分
-                        tryParseCh4JsonFromBuffer()
-                        return
-                    }
-                }
-            }
-        }
-    }
-
     fun updateMqttSyncFailedCount() {
         _mqttSyncFailedCount.update { it +1}
     }
@@ -1339,9 +1404,22 @@ class PayloadRepository @Inject constructor(
     /**
      * 定义甲烷负载json消息
      */
-    fun setPayloadRecord(record:String) {
-        // Take both snapshots on receipt. Landing may rotate the flight version before IO runs.
-        val payloadCh4Record = Ch4PayloadJsonDTO.parseFromJson(record) ?: return
+    fun setPayloadRecord(record: String) {
+        scope.launch(receiveDispatcher) {
+            val parsed = Ch4PayloadJsonDTO.parseFromJson(record) ?: return@launch
+            acceptPairedRecord(parsed)
+        }
+    }
+
+    private fun acceptPairedRecord(record: Ch4PayloadJsonDTO) {
+        // Rendering uses the same filter, but does not wait for attitude lookup, history or MQTT.
+        val display = record.copy()
+        ch4DataClean(display)
+        processPayloadRecord(record)
+        publishLive(display)
+    }
+
+    private fun processPayloadRecord(payloadCh4Record: Ch4PayloadJsonDTO) {
         val candidate = if (ch4Payload()?.isCamera == false) {
             refreshAlarmPhotoThreshold()
             alarmSnapshotInitialization.photos.candidate(payloadCh4Record)
@@ -1558,7 +1636,6 @@ class PayloadRepository @Inject constructor(
         // ====数据清洗
         if (!samplesAlreadyFiltered) ch4DataClean(payloadCh4Record)
         _ch4PayloadCleanRecord.value = payloadCh4Record
-        msdkRepository.updatePilotFloatingTelemetry(payloadCh4Record)
 //        // ====数据告警验证
 //        alarmCheck(payloadCh4Record)
 //        // ====数据曲线数据拼装
@@ -2265,7 +2342,7 @@ class PayloadRepository @Inject constructor(
     /**
      * 更新负载对象
      */
-    fun updatePayload(index: ComponentIndexType, transform:(PayloadDTO) -> PayloadDTO) {
+    fun updatePayload(index: ComponentIndexType, initialize: Boolean = true, transform:(PayloadDTO) -> PayloadDTO) {
         AppLog.d(TAG, "updatePayload $index ${_payloadMap.value}")
         _payloadMap.update { oldMap ->
             val oldValue = oldMap[index] ?: return
@@ -2274,7 +2351,8 @@ class PayloadRepository @Inject constructor(
                 newValue.payloadVersion = _payloadVersionMap.value[index]
             }
             // 判断更新甲烷对象
-            checkAndInitCh4Payload(newValue)
+            if (initialize) checkAndInitCh4Payload(newValue)
+            else if (_ch4ComponentIndex.value == index) _ch4Payload.value = newValue
             oldMap + (index to newValue)
         }
         AppLog.i(TAG, "payloadMap after update ${payloadMapSummaryForLog()}")
@@ -2294,13 +2372,22 @@ class PayloadRepository @Inject constructor(
     }
 
     fun removePayload(index: ComponentIndexType) {
-        alarmSnapshotInitialization.disconnect(PayloadIndexType.find(index.value()))
+        val portIndex = PayloadIndexType.find(index.value())
+        tmpPayloadNameMap.remove(index)
+        alarmSnapshotInitialization.disconnect(portIndex)
         cancelPayloadOfflineConfirm(index)
         cameraConnectedIndexes.remove(index)
         payloadBasicInfoConnectedIndexes.remove(index)
         AppLog.d(TAG, "removePayload $index ${_payloadMap.value}")
         _payloadMap.update { oldMap ->
             oldMap - index
+        }
+        val activeSession = msdkRepository.pilotSession.value
+        scope.launch(receiveDispatcher) {
+            if (subscriptions?.session == activeSession && !_payloadMap.value.containsKey(index)) {
+                subscriptions?.forget(portIndex)
+                if (displayPort == portIndex) selectDisplayPort(activeSession, null)
+            }
         }
         AppLog.i(TAG, "payloadMap after remove ${payloadMapSummaryForLog()}")
         if (_ch4ComponentIndex.value == index) {
@@ -2340,28 +2427,20 @@ class PayloadRepository @Inject constructor(
     fun stopPayloadListener() {
         alarmSnapshotInitialization.clear()
         AppLog.d(TAG, "stopPayloadListener")
-        payloadOfflineConfirmJobs.values.forEach { it.cancel() }
-        payloadOfflineConfirmJobs.clear()
+        synchronized(payloadOfflineConfirmJobs) {
+            payloadOfflineConfirmJobs.values.forEach { it.cancel() }
+            payloadOfflineConfirmJobs.clear()
+        }
         // 停止监听负载在线状态
         KeyManager.getInstance().cancelListen(baseHolder)
         // 负载列表清空
         _payloadMap.value = emptyMap()
-        // 清空负载监听
-        PayloadCenter.getInstance().payloadManager.forEach { payloadIndex, payloadManager ->
-            payloadManager.clearAllPayloadBasicInfoListener()
-            payloadDataListeners.remove(payloadIndex)?.let(payloadManager::removePayloadDataListener)
-        }
-
         flightRepository.historyRecordPolicy.endStaticSession()
         _ch4ComponentIndex.value = null
         _ch4Payload.value = null
         _payloadVersionMap.value = emptyMap()
 
         tmpPayloadNameMap.clear()
-        payloadDataLastReceivedAt.clear()
-        payloadDataListenerBoundAt.clear()
-        payloadManagerInitAttempted.clear()
-        payloadDataListeners.clear()
         cameraConnectedIndexes.clear()
         payloadBasicInfoConnectedIndexes.clear()
         runtimeState.markListenerStopped()

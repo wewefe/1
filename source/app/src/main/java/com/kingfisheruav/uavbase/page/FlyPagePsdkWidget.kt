@@ -36,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import com.kingfisheruav.uavbase.repository.MethanePhase
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -1170,15 +1171,22 @@ internal fun floatingWindowBox(dragHandle: Modifier) {
                 .verticalScroll(scrollState)
         ) {
             val showSettings by payloadVm.showMethaneWindowSettings.collectAsStateWithLifecycle()
+            val health by payloadVm.methaneHealth.collectAsStateWithLifecycle()
             val message = if (floatingWindowWidgetTitle.equals("BL-CH4 400", ignoreCase = true)) {
-                val record by payloadVm.ch4PayloadCleanRecord.collectAsStateWithLifecycle()
-                payloadVm.methaneWindowText(record)
+                val frame by payloadVm.methaneLiveFrame.collectAsStateWithLifecycle()
+                payloadVm.methaneWindowText(frame.record,
+                    frame.concentration.takeUnless { health.phase == MethanePhase.WAITING_METHANE },
+                    frame.light.takeUnless { health.phase == MethanePhase.WAITING_LIGHT })
             } else {
                 val widgetMessage by payloadVm.floatingWindowWidgetMsg.observeAsState()
                 widgetMessage
             }
             val isMethaneWindow = floatingWindowWidgetTitle.equals(payloadWithCh4?.productName, ignoreCase = true)
-            val text = message?.display(showSettings || !isMethaneWindow).orEmpty()
+            val status = if (isMethaneWindow) health.message(LocalContext.current) else ""
+            val text = if (status.isEmpty()) message?.display(showSettings || !isMethaneWindow).orEmpty()
+                else if (health.phase == MethanePhase.WAITING_LIGHT || health.phase == MethanePhase.WAITING_METHANE)
+                    listOfNotNull(status, message?.display(showSettings)).joinToString("\n")
+                else status
             Text(text.ifBlank { stringResource(R.string.floatWindowsMsgIsEmpty) },
                 color = Color.White, fontSize = 10.sp, lineHeight = 20.sp)
         }

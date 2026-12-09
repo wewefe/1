@@ -637,4 +637,12 @@
     <string name="preview_export">导出诊断</string>
     <string name="preview_saved">图传诊断已保存</string>
     <string name="preview_save_failed">图传诊断保存失败</string>
+    <string name="methane_wait_payload">等待负载</string>
+    <string name="methane_wait_data">等待采样</string>
+    <string name="methane_wait_frame">已收数据，等待有效采样</string>
+    <string name="methane_wait_light">等待光强采样</string>
+    <string name="methane_wait_concentration">等待甲烷采样</string>
+    <string name="methane_data_stale">数据中断，上次采样在 %1$d 秒前</string>
+    <string name="methane_check_link">请检查负载或重新启用插件</string>
+    <string name="methane_incompatible">Pilot 版本不兼容</string>
 </resources>

@@ -148,7 +148,7 @@ data class Ch4PayloadJsonDTO(
 ) {
     // 增加伴生对象 companion object
     companion object {
-        fun parseFromJson(payloadString:String?):Ch4PayloadJsonDTO? {
+        fun parseFromJson(payloadString: String?, allowSingleChannel: Boolean = false): Ch4PayloadJsonDTO? {
             try {
                 val payload = GsonSingleton.gson.fromJson(payloadString, Ch4PayloadJsonDTO::class.java)
                 // 定义时间
@@ -156,7 +156,8 @@ data class Ch4PayloadJsonDTO(
                 payload.t = payload.recordTimestamp
                 payload.initialize()
                 // 判断如果接收的数据：光强和甲烷浓度不匹配，则返回null
-                if (payload.ch4.size != payload.cd.size ) {
+                if (payload.ch4.size != payload.cd.size &&
+                    !(allowSingleChannel && (payload.ch4.isEmpty() || payload.cd.isEmpty()))) {
                     AppLog.d("PayloadDataCh4DTO", "parse msg error $payload")
                     return null
                 }

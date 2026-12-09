@@ -1,5 +1,7 @@
 package com.kingfisheruav.uavbase.services
 
+import com.kingfisheruav.uavbase.repository.MethaneHealth
+import com.kingfisheruav.uavbase.repository.MethanePhase
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -14,6 +16,7 @@ import android.util.Base64
 import com.kingfisheruav.uavbase.R
 import com.kingfisheruav.uavbase.models.dto.Ch4PayloadJsonDTO
 import com.kingfisheruav.uavbase.utils.AppLog
+import com.kingfisheruav.uavbase.utils.LogUtil
 import com.kingfisheruav.uavbase.utils.ConfigConstant
 import com.kingfisheruav.uavbase.utils.reportNonFatal
 import com.kingfisheruav.uavbase.utils.safeLaunch
@@ -103,7 +106,8 @@ class MsdkRepository @Inject constructor(
     private var registerRetryJob: Job? = null
     private val sdkInitRequested = AtomicBoolean(false)
     private val remoteControllerBasicInfoLastRefreshAt = AtomicLong(-1L)
-    private val floatingWindowLock = Any()
+    private var floatingHealth = MethaneHealth(MethanePhase.WAITING_PAYLOAD)
+    private var awaitingFirstSampleRender = true
     private val floatingCh4History = ArrayDeque<Double>()
     private val floatingCdHistory = ArrayDeque<Double>()
     private var floatingChartWebView: RemoteView? = null
@@ -384,6 +388,7 @@ class MsdkRepository @Inject constructor(
                             val registerStatusV = SDKManager.getInstance().isRegistered
                             AppLog.i(TAG, "checkRegisterStatus $registerStatusV")
                             if (registerStatusV) {
+                                setRegisterState(true)
                                 return@safeLaunch
                             }
                             SDKManager.getInstance().registerApp()
@@ -486,6 +491,8 @@ class MsdkRepository @Inject constructor(
     @Synchronized
     private fun recordPilotServerState(state: ServerState) {
         if (state == ServerState.CONNECTED && !_pilotConnected.value) {
+            clearFloatingSamples()
+            floatingHealth = MethaneHealth(MethanePhase.WAITING_PAYLOAD)
             _pilotSession.value = ++nextPilotSession
         } else if (state != ServerState.CONNECTED) {
             _pilotSession.value = 0L
@@ -526,18 +533,33 @@ class MsdkRepository @Inject constructor(
     }
 
     /** 将 APP 使用的同一份清洗后甲烷数据同步到 Pilot 浮窗。 */
-    fun updatePilotFloatingTelemetry(record: Ch4PayloadJsonDTO) {
+    @Synchronized
+    internal fun updatePilotFloatingTelemetry(session: Long, record: Ch4PayloadJsonDTO) {
+        if (_pilotSession.value != session || !_pilotConnected.value) return
         val ch4Values = record.cleanCh4.ifEmpty { record.ch4 }
         val cdValues = record.cleanCd.ifEmpty { record.cd }.map(Int::toDouble)
         if (ch4Values.isEmpty() && cdValues.isEmpty()) return
 
-        synchronized(floatingWindowLock) {
-            appendFloatingSamples(floatingCh4History, ch4Values)
-            appendFloatingSamples(floatingCdHistory, cdValues)
-        }
-
-        if (!_pilotConnected.value) return
+        val first = floatingCh4History.isEmpty() && floatingCdHistory.isEmpty()
+        appendFloatingSamples(floatingCh4History, ch4Values)
+        appendFloatingSamples(floatingCdHistory, cdValues)
+        if (first) floatingChartLastUpdatedAt.set(0L)
         renderPilotRemoteCurve(force = false)
+    }
+
+    private fun clearFloatingSamples() {
+        awaitingFirstSampleRender = true
+        floatingCh4History.clear()
+        floatingCdHistory.clear()
+        floatingChartLastUpdatedAt.set(0)
+    }
+
+    @Synchronized
+    internal fun setMethaneFloatingHealth(session: Long, health: MethaneHealth, reset: Boolean) {
+        if (_pilotSession.value != session) return
+        if (reset) clearFloatingSamples()
+        floatingHealth = health
+        if (_pilotConnected.value) renderPilotRemoteCurve(force = true)
     }
 
     private fun appendFloatingSamples(target: ArrayDeque<Double>, values: Collection<Number>) {
@@ -547,19 +569,20 @@ class MsdkRepository @Inject constructor(
         }
     }
 
-    private fun renderPilotRemoteCurve(force: Boolean) {
+    private fun renderPilotRemoteCurve(force: Boolean) = safeRun("MsdkRepository/renderMethaneCurve") {
+        updatePilotRemoteCurve(force)
+    }
+
+    private fun updatePilotRemoteCurve(force: Boolean) {
         val webView = floatingChartWebView ?: return
         if (!_pilotConnected.value) return
         val now = SystemClock.elapsedRealtime()
         if (!force && now - floatingChartLastUpdatedAt.get() < 1_000L) return
-        floatingChartLastUpdatedAt.set(now)
+        if (!force) floatingChartLastUpdatedAt.set(now)
 
-        val ch4: List<Double>
-        val cd: List<Double>
-        synchronized(floatingWindowLock) {
-            ch4 = floatingCh4History.toList().takeLast(FLOATING_CHART_POINT_COUNT)
-            cd = floatingCdHistory.toList().takeLast(FLOATING_CHART_POINT_COUNT)
-        }
+        val ch4 = floatingCh4History.toList()
+        val cd = floatingCdHistory.toList()
+        val status = android.text.TextUtils.htmlEncode(floatingHealth.message(context))
         val axisMax = niceAxisMaximum((ch4 + cd).maxOrNull() ?: 0.0)
         val axisFormat = DecimalFormat("#,##0")
         data class ChartPoint(val x: Double, val y: Double)
@@ -576,7 +599,7 @@ class MsdkRepository @Inject constructor(
             if (points.isEmpty()) return ""
             if (points.size == 1) {
                 val point = points.first()
-                return String.format(Locale.US, "M %.1f %.1f", point.x, point.y)
+                return String.format(Locale.US, "M %.1f %.1f h 0.1", point.x, point.y)
             }
             val path = StringBuilder(String.format(Locale.US, "M %.1f %.1f", points[0].x, points[0].y))
             for (index in 0 until points.lastIndex) {
@@ -603,6 +626,7 @@ class MsdkRepository @Inject constructor(
             <body style='margin:0;background:#121518;overflow:hidden'>
             <svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%' viewBox='0 0 480 300' preserveAspectRatio='xMidYMin meet'>
               $grid
+              <text x='85' y='42' fill='white' font-size='17'>$status</text>
               <path d='${smoothPath(ch4)}' fill='none' stroke='#f46d53' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
               <path d='${smoothPath(cd)}' fill='none' stroke='#62d9ab' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/>
               <rect x='78' y='273' width='22' height='24' fill='#f46d53'/><text x='108' y='295' fill='white' font-size='23'>甲烷</text>
@@ -617,7 +641,15 @@ class MsdkRepository @Inject constructor(
             RemoteViewProperty.WEB_VIEW_URL,
             url
         )
-        AppLog.d(TAG, "Pilot SVG curve update result=$result ch4=${ch4.size} cd=${cd.size}")
+        if (force) {
+            AppLog.d(TAG, "Pilot SVG status redraw result=$result")
+        } else {
+            AppLog.d(TAG, "Pilot SVG curve update result=$result ch4=${ch4.size} cd=${cd.size}")
+            if (awaitingFirstSampleRender && result == OperationResult.SUCCESS) {
+                awaitingFirstSampleRender = false
+                LogUtil.recordLog("methane_first_render session=${_pilotSession.value} elapsedRealtime=$now ch4=${ch4.size} cd=${cd.size}")
+            }
+        }
     }
 
     private fun niceAxisMaximum(value: Double): Double {

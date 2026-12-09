@@ -629,6 +629,8 @@ class PayloadInfoVm @Inject constructor(
     internal val floatingWindowWidgetMsg: LiveData<PayloadWindowText?>
         get() = _floatingWindowWidgetMsg
     val ch4PayloadCleanRecord = payloadRepository.ch4PayloadCleanRecord
+    internal val methaneLiveFrame = payloadRepository.liveFrame
+    internal val methaneHealth = payloadRepository.methaneHealth
 
     fun setFloatingWindowWidgetMsg(data: String?) {
         viewModelScope.launch {
@@ -765,47 +767,15 @@ class PayloadInfoVm @Inject constructor(
     val lineChartDataCh4: LiveData<List<Entry>>
         get() = _lineChartDataCh4
 
-    fun pushLineChartDataCh4(addDatas: List<Entry>) {
-        var updatedList = mutableListOf<Entry>()
-        if (_lineChartDataCh4 != null && _lineChartDataCh4.value != null) {
-            updatedList = _lineChartDataCh4.value!!.toMutableList().apply {
-                addAll(addDatas)
-                while (size > 100) {
-                    removeAt(0)
-                }
-            }
-        }
-        updatedList.forEachIndexed { k, v ->
-            v.x = k.toFloat()
-        }
-        viewModelScope.launch {
-            _lineChartDataCh4.value = updatedList
-        }
-
-    }
-
     // 光强图表数据
     private val _lineChartDataCd = MutableLiveData<List<Entry>>()
     val lineChartDataCd: LiveData<List<Entry>>
         get() = _lineChartDataCd
 
-    fun pushLineChartDataCd(addDatas: List<Entry>) {
-        var updatedList = mutableListOf<Entry>()
-        if (_lineChartDataCd.value != null) {
-            updatedList = _lineChartDataCd.value!!.toMutableList().apply {
-                addAll(addDatas)
-                while (size > 100) {
-                    removeAt(0)
-                }
-            }
-        }
-        updatedList.forEachIndexed { k, v ->
-            v.x = k.toFloat()
-        }
-        viewModelScope.launch {
-            _lineChartDataCd.value = updatedList
-        }
-
+    private fun appendChartEntries(target: MutableLiveData<List<Entry>>, samples: List<Entry>) {
+        val entries = (target.value.orEmpty() + samples).takeLast(100)
+        entries.forEachIndexed { index, entry -> entry.x = index.toFloat() }
+        target.value = entries
     }
 
     /**
@@ -856,7 +826,7 @@ class PayloadInfoVm @Inject constructor(
         val cdList = payloadCh4Record.cleanCd
 
         val recordTimestamp = payloadCh4Record.recordTimestamp!!
-        var dataSize = ch4List.size
+        var dataSize = maxOf(ch4List.size, cdList.size)
         if (dataSize <= 1) {
             dataSize = 10
         }
@@ -899,12 +869,12 @@ class PayloadInfoVm @Inject constructor(
                 )
             }
         }
-        pushLineChartDataCh4(ch4Data)
-        pushLineChartDataCd(cdData)
+        appendChartEntries(_lineChartDataCh4, ch4Data)
+        appendChartEntries(_lineChartDataCd, cdData)
 
         // 甲烷消息窗数据拼装
         val message = methaneWindowText(payloadCh4Record, ch4Data.maxOfOrNull { it.y }, cdData.maxOfOrNull { it.y })
-        viewModelScope.launch { _floatingWindowWidgetMsg.value = message }
+        _floatingWindowWidgetMsg.value = message
     }
 
     internal fun methaneWindowText(
@@ -3625,8 +3595,19 @@ class PayloadInfoVm @Inject constructor(
 //                AppLog.d(TAG, "receive handle record $it")
                 it?.let {
                     alarmCheck(it)
-                    handleCh4DataLineShow(it)
                 }
+            }
+        }
+
+        viewModelScope.launch {
+            var generation = -1L
+            methaneLiveFrame.collect { frame ->
+                if (frame.generation != generation) {
+                    generation = frame.generation
+                    _lineChartDataCh4.value = emptyList()
+                    _lineChartDataCd.value = emptyList()
+                }
+                frame.record?.let(::handleCh4DataLineShow)
             }
         }
 

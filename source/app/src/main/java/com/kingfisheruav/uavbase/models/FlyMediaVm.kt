@@ -1,5 +1,7 @@
 package com.kingfisheruav.uavbase.models
 
+import com.kingfisheruav.uavbase.db.dao.PhotoRangeAdjustment
+
 import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -59,6 +61,60 @@ data class RangeSyncOverview(
     val video: MediaRangeCount = MediaRangeCount(),
     val mqtt: MqttRetryCount = MqttRetryCount()
 )
+
+internal fun buildRangeSyncOverview(data: List<MessageRetryOverviewDO>, photoAdjustment: PhotoRangeAdjustment): RangeSyncOverview {
+    var photoGenerated = photoAdjustment.generated
+    var photoCompleted = photoAdjustment.completed
+    var videoGenerated = 0
+    var videoCompleted = 0
+    var mqttWaitSend = 0
+    var mqttSentSuccess = 0
+
+    data.forEach { item ->
+        when (item.messageType) {
+            "photo" -> {
+                val count = mediaMessageFileCount(item)
+                photoGenerated += count
+                if (item.mediaUploadState == MessageRetryDO.MEDIA_UPLOAD_REPORTED || item.handleState == 1) {
+                    photoCompleted += count
+                }
+            }
+
+            "video" -> {
+                val count = mediaMessageFileCount(item)
+                videoGenerated += count
+                if (item.mediaUploadState == MessageRetryDO.MEDIA_UPLOAD_REPORTED || item.handleState == 1) {
+                    videoCompleted += count
+                }
+            }
+
+            "mqtt" -> {
+                if (item.handleState == 0 || item.handleState == 2) {
+                    mqttWaitSend += 1
+                } else if (item.handleState == 1) {
+                    mqttSentSuccess += 1
+                }
+            }
+        }
+    }
+
+    return RangeSyncOverview(
+        photo = MediaRangeCount(photoGenerated, photoCompleted),
+        video = MediaRangeCount(videoGenerated, videoCompleted),
+        mqtt = MqttRetryCount(mqttWaitSend, mqttSentSuccess)
+    )
+}
+
+private fun mediaMessageFileCount(messageRetryDO: MessageRetryOverviewDO): Int {
+    val source = messageRetryDO.fileNameList?.takeIf { it.isNotBlank() }
+        ?: messageRetryDO.fileIndexList?.takeIf { it.isNotBlank() }
+    val count = source
+        ?.split(",")
+        ?.map { it.trim() }
+        ?.count { it.isNotBlank() }
+        ?: 0
+    return count.coerceAtLeast(1)
+}
 
 data class DataSyncOverview(
     val rangeDays: Int = 1,
@@ -246,13 +302,13 @@ class FlyMediaVm  @Inject constructor(
         val currentData = withContext(Dispatchers.IO) {
             messageRetryService.syncOverviewData(0L)
         }
-        val rangeData = withContext(Dispatchers.IO) {
-            messageRetryService.syncOverviewData(syncOverviewStartTime(rangeDays))
+        val (rangeData, photoAdjustment) = withContext(Dispatchers.IO) {
+            messageRetryService.rangeOverviewData(syncOverviewStartTime(rangeDays))
         }
         val overview = DataSyncOverview(
             rangeDays = rangeDays,
             current = buildCurrentSyncOverview(currentData),
-            range = buildRangeSyncOverview(rangeData)
+            range = buildRangeSyncOverview(rangeData, photoAdjustment)
         )
         val hasPendingMedia = overview.current.photo.waitPull > 0 ||
                 overview.current.photo.cachedWaitUpload > 0 ||
@@ -325,59 +381,6 @@ class FlyMediaVm  @Inject constructor(
         )
     }
 
-    private fun buildRangeSyncOverview(data: List<MessageRetryOverviewDO>): RangeSyncOverview {
-        var photoGenerated = 0
-        var photoCompleted = 0
-        var videoGenerated = 0
-        var videoCompleted = 0
-        var mqttWaitSend = 0
-        var mqttSentSuccess = 0
-
-        data.forEach { item ->
-            when (item.messageType) {
-                "photo" -> {
-                    val count = mediaMessageFileCount(item)
-                    photoGenerated += count
-                    if (item.mediaUploadState == MessageRetryDO.MEDIA_UPLOAD_REPORTED || item.handleState == 1) {
-                        photoCompleted += count
-                    }
-                }
-
-                "video" -> {
-                    val count = mediaMessageFileCount(item)
-                    videoGenerated += count
-                    if (item.mediaUploadState == MessageRetryDO.MEDIA_UPLOAD_REPORTED || item.handleState == 1) {
-                        videoCompleted += count
-                    }
-                }
-
-                "mqtt" -> {
-                    if (item.handleState == 0 || item.handleState == 2) {
-                        mqttWaitSend += 1
-                    } else if (item.handleState == 1) {
-                        mqttSentSuccess += 1
-                    }
-                }
-            }
-        }
-
-        return RangeSyncOverview(
-            photo = MediaRangeCount(photoGenerated, photoCompleted),
-            video = MediaRangeCount(videoGenerated, videoCompleted),
-            mqtt = MqttRetryCount(mqttWaitSend, mqttSentSuccess)
-        )
-    }
-
-    private fun mediaMessageFileCount(messageRetryDO: MessageRetryOverviewDO): Int {
-        val source = messageRetryDO.fileNameList?.takeIf { it.isNotBlank() }
-            ?: messageRetryDO.fileIndexList?.takeIf { it.isNotBlank() }
-        val count = source
-            ?.split(",")
-            ?.map { it.trim() }
-            ?.count { it.isNotBlank() }
-            ?: 0
-        return count.coerceAtLeast(1)
-    }
 //    // 当前飞行数据用户数据标识
 //    val flyDataId = MutableLiveData<String?>(null);
     // 当前飞行记录版本标识

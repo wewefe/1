@@ -27,4 +27,5 @@ data class PayloadMediaMsgContentDTO(
     var dataId:String = "",// 负载拍照时的dataId
     val sourceVersion: String? = null,
     val historyVersion: String? = null, // Keep the adjacent-sample photo retry within the original segment.
+    val receiptKey: String? = null
 )

@@ -1,6 +1,7 @@
 package com.kingfisheruav.uavbase.repository
 
 import android.content.Context
+import com.kingfisheruav.uavbase.BuildConfig
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.kingfisheruav.uavbase.db.entity.LocalMetharenDO
@@ -16,6 +17,9 @@ import com.kingfisheruav.uavbase.services.MqttManager
 import com.kingfisheruav.uavbase.services.MqttManager.Companion.PUB_DATA_TOPIC_PREFIX
 import com.kingfisheruav.uavbase.services.MqttManager.Companion.PUB_IMDATA_TOPIC_PREFIX
 import com.kingfisheruav.uavbase.services.PayloadService
+import com.kingfisheruav.uavbase.services.PhotoReceiptStore
+import com.kingfisheruav.uavbase.db.entity.PhotoGenerationReceipt
+import kotlinx.coroutines.CancellationException
 import com.kingfisheruav.uavbase.utils.AppLog
 import com.kingfisheruav.uavbase.utils.ConfigConstant
 import com.kingfisheruav.uavbase.utils.ConstantUtil
@@ -96,7 +100,8 @@ class MediaRepository @Inject constructor(
     private val deviceInfoRepository: DeviceInfoRepository,
     private val mqttManager: MqttManager,
     private val messageRetryService: MessageRetryService,
-    private val payloadService: PayloadService
+    private val payloadService: PayloadService,
+    private val photoReceiptStore: PhotoReceiptStore
 ) {
     companion object {
         private const val TAG = "MediaRepository"
@@ -186,9 +191,70 @@ class MediaRepository @Inject constructor(
     private val pendingMediaCredentialRequests = ConcurrentHashMap<String, CompletableDeferred<MediaUploadCredential?>>()
     private val mediaUploadCredentialCache = ConcurrentHashMap<String, MediaUploadCredential>()
 
+    private val photoAssociation = PayloadPhotoAssociation(
+        photoReceiptStore, payloadService, payloadRepository::samePhotoSource, payloadRepository::staticMediaOrigin,
+        { payloadRepository.adjustDbData(it).ch4 ?: 0f }, { setHaveWaitSyncData(true) }, ::syncCh4RecordWithImage,
+        missingVersion = payloadRepository::missingPhotoVersion
+    )
+
+    private fun processPhoto(receipt: PhotoGenerationReceipt) = scope.launch {
+        repeat(3) { attempt ->
+            try {
+                val current = photoReceiptStore.receipts.get(receipt.key) ?: return@launch
+                if (current.status != "pending") return@launch
+                photoAssociation.process(current)
+                return@launch
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLog.e(TAG, "photo association error port=${receipt.port} order=${receipt.order} attempt=${attempt + 1}", e)
+                if (attempt < 2) delay(100)
+            }
+        }
+        runCatching { photoReceiptStore.receipts.finishLocal(receipt.key) }
+            .onFailure { AppLog.e(TAG, "photo remains pending for recovery order=${receipt.order}", it) }
+    }
+
+    private suspend fun acceptPhoto(notice: PayloadPhotoNotice) {
+        val receipt = notice.receipt
+        repeat(3) { attempt ->
+            try {
+                val first = photoReceiptStore.register(receipt, notice.binding, notice.clearGeneration)
+                AppLog.d(TAG, "photo receipt port=${receipt.port} order=${receipt.order} received=${receipt.receivedAt} new=$first")
+                if (first) processPhoto(receipt)
+                return
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLog.e(TAG, "photo receipt write failed port=${receipt.port} order=${receipt.order} attempt=${attempt + 1}", e)
+                if (attempt < 2) delay(100)
+            }
+        }
+        // Preserve the existing media association path if local receipt storage is unavailable.
+        if (notice.clearGeneration != photoReceiptStore.generation || !payloadRepository.samePhotoSource(receipt)) return
+        productChannelMsg(PayloadChannelMsgDTO(PayloadChannelMsgDTO.PAYLOAD_MSG_TYPE_MEDIA,
+            PayloadMediaMsgContentDTO(receipt.fileName, receipt.order, receipt.version, receipt.receivedAt,
+                receipt.gateway.orEmpty(), receipt.sourceVersion, receipt.staticVersion)))
+    }
+
     init {
         startChannelConsumer()
         startAfterChannelConsumer()
+        scope.launch {
+            if (!BuildConfig.PHOTO_GENERATION_RECEIPTS) return@launch
+            // Finish recovery before accepting live events, so an in-flight row has one owner.
+            try {
+                photoReceiptStore.receipts.pending().forEach { receipt ->
+                    if (receipt.deadline < System.currentTimeMillis()) photoReceiptStore.receipts.finishLocal(receipt.key)
+                    else processPhoto(receipt)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                AppLog.e(TAG, "photo receipt recovery failed", e)
+            }
+            payloadRepository.payloadPhotos.collect(::acceptPhoto)
+        }
         _cameraListeners.clear()
         scope.launch {
             combine(
@@ -2212,7 +2278,8 @@ class MediaRepository @Inject constructor(
         val imgMqttMsg = AlarmImageMsgDTO(methaneData.versionKey, methaneData.orderId, payloadMsg.fileName,
             "photo", methaneData.sourceVersion, System.currentTimeMillis() )
 
-        val syncDataId = mqttManager.currentGatewaySn()
+        val syncDataId = if (payloadMsg.receiptKey == null) mqttManager.currentGatewaySn()
+            else payloadMsg.dataId.takeIf { it.isNotBlank() }
         if (syncDataId != null) {
             val syncMsg = GsonSingleton.gson.toJson(imgMqttMsg)
             val pubState = mqttManager.syncImDataMsg(syncMsg, syncDataId)

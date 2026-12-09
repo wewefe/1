@@ -18,7 +18,7 @@ internal class MethaneSubscriptions<Index : Any>(
     val session: Long,
     private val isCurrent: () -> Boolean,
     private val basicInfo: (Index, PayloadBasicInfo, Boolean) -> Unit,
-    private val receive: (Port<Index>, ByteArray) -> Unit,
+    private val receive: suspend (Port<Index>, ByteArray) -> Unit,
     private val managers: () -> Map<Index, IPayloadManager>,
     private val elapsed: () -> Long = SystemClock::elapsedRealtime
 ) {

@@ -68,6 +68,10 @@ android {
     }
 
     defaultConfig {
+        // A rollback build can use the legacy photo path while retaining the v30 database.
+        val photoReceipts = providers.gradleProperty("photoGenerationReceipts").orElse("true").get().toBooleanStrict()
+        // Read at runtime so incremental Kotlin builds cannot retain an inlined flag from the other package.
+        buildConfigField("boolean", "PHOTO_GENERATION_RECEIPTS", "Boolean.parseBoolean(\"$photoReceipts\")")
         buildConfigField("boolean", "METHANE_LOCAL_RECOVERY",
             providers.gradleProperty("methaneLocalRecovery").orNull?.toBooleanStrict()?.toString() ?: "true")
         applicationId = "com.kingfisheruav.uavbase"
@@ -79,7 +83,8 @@ android {
             providers.gradleProperty("previewAutoRecovery").orElse("true").get().toBooleanStrict().toString())
         buildConfigField("String", "PREVIEW_SDK_ARTIFACT", "\"$aircraftDependency\"")
         buildConfigField("String", "WPMZ_VERSION", "\"${wpmzDependency.substringAfterLast(':')}\"")
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = if (providers.gradleProperty("photoDatabaseTests").orNull == "true")
+            "com.kingfisheruav.uavbase.repository.PhotoReceiptTestRunner" else "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }

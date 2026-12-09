@@ -1,6 +1,7 @@
 package com.kingfisheruav.uavbase.services
 
 import android.content.Context
+import androidx.room.withTransaction
 import com.kingfisheruav.uavbase.db.UavDatabase
 import com.kingfisheruav.uavbase.db.entity.MessageRetryDO
 import com.kingfisheruav.uavbase.db.entity.MessageRetryOverviewDO
@@ -36,7 +37,10 @@ import java.nio.charset.Charset
 import javax.inject.Inject
 
 class MessageRetryService @Inject constructor(private val uavDatabase: UavDatabase,
-                                              private val pipelineRepository: PipelineRepository) {
+                                              private val pipelineRepository: PipelineRepository,
+                                              private val photoReceipts: PhotoReceiptStore) {
+
+    internal val photoClearGeneration get() = photoReceipts.generation
 
     @Volatile
     private var pendingSyncClearVersion = 0L
@@ -137,12 +141,18 @@ class MessageRetryService @Inject constructor(private val uavDatabase: UavDataba
         return uavDatabase.messageRetryDao().syncOverviewData(startTime)
     }
 
+    suspend fun rangeOverviewData(startTime: Long) = photoReceipts.rangeOverview(startTime)
+
     suspend fun delete(messageRetryDO: MessageRetryDO) {
         uavDatabase.messageRetryDao().deleteOne(messageRetryDO.id)
     }
 
     suspend fun clearAll() {
-        uavDatabase.messageRetryDao().deleteAll()
+        uavDatabase.withTransaction {
+            photoReceipts.cancelPending()
+            uavDatabase.photoGenerationDao().deleteAll()
+            uavDatabase.messageRetryDao().deleteAll()
+        }
     }
 
     suspend fun pendingSyncDataForClear(): List<MessageRetryDO> {
@@ -151,7 +161,10 @@ class MessageRetryService @Inject constructor(private val uavDatabase: UavDataba
 
     suspend fun clearPendingSyncData(): Int {
         pendingSyncClearVersion++
-        return uavDatabase.messageRetryDao().deletePendingSyncData()
+        return uavDatabase.withTransaction {
+            photoReceipts.cancelPending()
+            uavDatabase.messageRetryDao().deletePendingSyncData()
+        }
     }
 
     fun markPendingSyncDataClearRequested() {

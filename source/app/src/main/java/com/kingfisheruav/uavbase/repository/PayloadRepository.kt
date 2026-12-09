@@ -86,6 +86,10 @@ import java.nio.charset.Charset
 import java.text.SimpleDateFormat
 import java.util.concurrent.ConcurrentHashMap
 import java.util.Calendar
+import java.util.UUID
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
+import com.kingfisheruav.uavbase.db.entity.PhotoGenerationReceipt
 import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
@@ -217,6 +221,51 @@ class PayloadRepository @Inject constructor(
      */
     private val _mediaFileMsg = MutableStateFlow<String?>(null)
     val mediaFileMsg: StateFlow<String?> = _mediaFileMsg.asStateFlow()
+
+    private val photoProcessId = UUID.randomUUID().toString()
+    @Volatile private var photoHardwareBinding: Pair<String, String>? = null
+    private val photoNotices = Channel<PayloadPhotoNotice>(128)
+    internal val payloadPhotos = photoNotices.receiveAsFlow()
+
+    private fun photoBinding(): String? = alarmSnapshotInitialization.connection.value?.let {
+        "binding:$photoProcessId:${it.generation}"
+    }
+
+    internal fun samePhotoSource(receipt: PhotoGenerationReceipt): Boolean {
+        val payload = ch4Payload() ?: return false
+        if (payload.componentIndexType?.name != receipt.port) return false
+        val binding = photoBinding() ?: return false
+        val serial = payload.gimbalSerialNumber?.takeIf { it.isNotBlank() }
+            ?: photoHardwareBinding?.takeIf { it.first == binding }?.second
+        return receipt.origin == binding || (serial != null && receipt.origin == "hardware:$serial")
+    }
+
+    internal fun missingPhotoVersion(receipt: PhotoGenerationReceipt): String? {
+        if (!samePhotoSource(receipt)) return null
+        return ch4PayloadRecord.value?.takeIf { it.getOrderId() == receipt.order }?.getVersion()
+    }
+
+    private suspend fun capturePhotoNotice(index: ComponentIndexType, frame: String): Boolean {
+        if (_ch4Payload.value?.isCamera == false) return false
+        val file = PayloadPhotoFile.parse(frame) ?: return false
+        val generation = messageRetryService.photoClearGeneration
+        val binding = photoBinding() ?: return false
+        val hardware = _payloadMap.value[index]?.gimbalSerialNumber?.takeIf { it.isNotBlank() }
+            ?.also { photoHardwareBinding = binding to it }
+            ?: photoHardwareBinding?.takeIf { it.first == binding }?.second
+        val origin = hardware?.let { "hardware:$it" } ?: binding
+        val packet = ch4PayloadRecord.value
+        val version = packet?.getVersion()
+        val now = System.currentTimeMillis()
+        val receipt = PhotoGenerationReceipt(
+            PhotoGenerationReceipt.key(origin, index.name, file.name, file.index, file.order),
+            origin, index.name, file.name, file.index, file.order, mqttManager.currentGatewaySn(),
+            version, packet?.sourceVersion, staticMediaOrigin(version, file.order), now, now + 3_000,
+            flyingAtReceipt = flightRepository.isFlying.value
+        )
+        photoNotices.send(PayloadPhotoNotice(receipt, binding, generation))
+        return true
+    }
 
 
     /**
@@ -1215,14 +1264,14 @@ class PayloadRepository @Inject constructor(
         msdkRepository.updatePilotFloatingTelemetry(session, record)
     }
 
-    private fun onPortData(port: MethaneSubscriptions.Port<PayloadIndexType>, bytes: ByteArray) {
+    private suspend fun onPortData(port: MethaneSubscriptions.Port<PayloadIndexType>, bytes: ByteArray) {
         val index = ComponentIndexType.find(port.index.value())
         val text = bytes.toString(Charsets.UTF_8)
         if (index == _ch4ComponentIndex.value) {
             selectDisplayPort(subscriptions?.session ?: return, port.index)
             if (text.startsWith(PAYLOAD_MSG_PREFIX_NEW_MDEIA)) {
                 port.reception.controlFrames++
-                _mediaFileMsg.value = text
+                if (!BuildConfig.PHOTO_GENERATION_RECEIPTS || !capturePhotoNotice(index, text)) _mediaFileMsg.value = text
                 return
             }
             if (text.startsWith(PAYLOAD_MSG_PREFIX_PAYLOAD_VERSION)) {

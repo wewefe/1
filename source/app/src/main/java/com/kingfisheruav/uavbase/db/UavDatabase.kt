@@ -11,6 +11,7 @@ import com.kingfisheruav.uavbase.db.dao.LiveConfigDao
 import com.kingfisheruav.uavbase.db.dao.MessageRetryDao
 import com.kingfisheruav.uavbase.db.dao.MethaneHistoryAttitudeDao
 import com.kingfisheruav.uavbase.db.dao.PayloadDao
+import com.kingfisheruav.uavbase.db.dao.PhotoGenerationDao
 import com.kingfisheruav.uavbase.db.dao.ProjectUpdateDao
 import com.kingfisheruav.uavbase.db.dao.UserLoginDao
 import com.kingfisheruav.uavbase.db.dao.WaylineDao
@@ -21,6 +22,7 @@ import com.kingfisheruav.uavbase.db.entity.LocalMetharenHistoryDO
 import com.kingfisheruav.uavbase.db.entity.MessageRetryDO
 import com.kingfisheruav.uavbase.db.entity.MethaneHistoryAttitudeDO
 import com.kingfisheruav.uavbase.db.entity.ProjectUpdateDO
+import com.kingfisheruav.uavbase.db.entity.PhotoGenerationReceipt
 import com.kingfisheruav.uavbase.db.entity.UserLoginDO
 import com.kingfisheruav.uavbase.db.entity.WaylineDO
 import com.kingfisheruav.uavbase.db.entity.WaypointRecordDO
@@ -173,12 +175,27 @@ val MIGRATION_28_29 = object : Migration(28, 29) {
     }
 }
 
+val MIGRATION_29_30 = object : Migration(29, 30) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL("""CREATE TABLE photo_generation_receipt (
+            receipt_key TEXT NOT NULL PRIMARY KEY, origin_key TEXT NOT NULL,
+            payload_index TEXT NOT NULL, file_name TEXT NOT NULL, file_index TEXT,
+            original_order TEXT NOT NULL, gateway_at_receipt TEXT, packet_version TEXT,
+            source_version TEXT, static_history_version TEXT, first_seen_ms INTEGER NOT NULL,
+            deadline_ms INTEGER NOT NULL, flying_at_receipt INTEGER NOT NULL,
+            retry_count INTEGER NOT NULL, status TEXT NOT NULL, retry_id INTEGER)""")
+        database.execSQL("CREATE INDEX idx_photo_receipt_time ON photo_generation_receipt(first_seen_ms)")
+        database.execSQL("CREATE INDEX idx_photo_receipt_task ON photo_generation_receipt(retry_id)")
+        database.execSQL("CREATE INDEX idx_photo_receipt_source ON photo_generation_receipt(origin_key, file_name)")
+    }
+}
+
 @Database(entities = [
     UserLoginDO::class,
     LiveConfigDO::class,
     WaylineDO::class, MessageRetryDO::class,ProjectUpdateDO::class,
     LocalMetharenDO::class,LocalMetharenHistoryDO::class, WaypointRecordDO::class,
-    MethaneHistoryAttitudeDO::class], version = 29, exportSchema = false)
+    MethaneHistoryAttitudeDO::class, PhotoGenerationReceipt::class], version = 30, exportSchema = false)
 @TypeConverters(DateConverter::class)
 abstract class UavDatabase: RoomDatabase() {
 
@@ -189,6 +206,8 @@ abstract class UavDatabase: RoomDatabase() {
     abstract fun waylineDao() : WaylineDao
 
     abstract fun messageRetryDao(): MessageRetryDao
+
+    abstract fun photoGenerationDao(): PhotoGenerationDao
 
     abstract fun projectUpdateDao(): ProjectUpdateDao
 
@@ -223,6 +242,7 @@ abstract class UavDatabase: RoomDatabase() {
                     .addMigrations(MIGRATION_26_27)
                     .addMigrations(MIGRATION_27_28)
                     .addMigrations(MIGRATION_28_29)
+                    .addMigrations(MIGRATION_29_30)
 //                    .fallbackToDestructiveMigration()  // 移除此配置：否则版本号不匹配会直接删除数据库
                     .build()
                 INSTANCE = instance

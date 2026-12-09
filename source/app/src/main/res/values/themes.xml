@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.Uavbase" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="AppTheme.Launcher" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@drawable/launcher_background_v3</item>
+        <item name="android:windowTranslucentNavigation">true</item>
+
+        <!-- 其他样式设置 -->
+    </style>
+</resources>

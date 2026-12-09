@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="48.0dip"
+    android:width="48.0dip"
+    android:viewportWidth="48.0"
+    android:viewportHeight="48.0"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+    <group>
+        <clip-path android:pathData="M0,0h48v48h-48z" />
+        <group>
+            <clip-path android:pathData="M14,0h20v24h-20z" />
+            <path android:fillColor="@drawable/_gs_fly_direction__0" android:pathData="M25,24C25,24 34,0 34,0C34,0 14,0 14,0C14,0 23,24 23,24C23,24 25,24 25,24Z" android:fillType="evenOdd" />
+            <path android:fillColor="@drawable/_gs_fly_direction__1" android:pathData="M25,24C25,24 33,0 33,0C33,0 34,0 34,0C34,0 26.001,24 26.001,24C26.001,24 25,24 25,24Z" android:fillType="evenOdd" />
+            <path android:fillColor="@drawable/_gs_fly_direction__2" android:pathData="M23,24C23,24 15,0 15,0C15,0 14,0 14,0C14,0 21.999,24 21.999,24C21.999,24 23,24 23,24Z" android:fillType="evenOdd" />
+        </group>
+    </group>
+</vector>

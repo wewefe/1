@@ -1,0 +1,647 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--    通用字段内容-->
+    <string name="commonConfirm">Confirm</string>
+    <string name="commonCancel">Cancel</string>
+    <string name="commonVersion">version</string>
+    <string name="commonNewVersion">new version</string>
+    <string name="commonUpdateReleaseNote">Release Note</string>
+    <string name="commonSave">Save</string>
+    <string name="commonAbout">About</string>
+    <string name="commonSerialNumber">Serial Number</string>
+    <string name="commonNoMore">No More Data...</string>
+    <string name="commonSuccess">Success</string>
+    <string name="commonFailure">Failure</string>
+    <string name="commonFinish">Finish</string>
+    <string name="commonRemind">Remind</string>
+    <string name="commonNextStep">Next Step</string>
+    <string name="commonLastStep">Previous Step</string>
+    <string name="commonOpen">Open</string>
+    <string name="commonClose">Close</string>
+    <string name="commonPosition">Position</string>
+    <string name="commonSelect">Select</string>
+    <string name="commonSelectAll">Select All</string>
+    <string name="commonUnSelect">Unselect</string>
+    <string name="commonDelete">Delete</string>
+
+    <!--    主页面字段内容-->
+    <string name="mainPageLoginOut">Login Out</string>
+    <string name="mainPageLogin">Login</string>
+    <string name="mainPageChangePwd">ChangePwd</string>
+    <string name="mainPageUsername">Username</string>
+    <string name="mainPagePassword">Password</string>
+    <string name="mainPageWelcome">welcome,place drive safely!</string>
+    <string name="mainPageDeviceBound">Device bound</string>
+    <string name="mainPageDeviceBoundShort">Bound</string>
+    <string name="mainPageDeviceNotBoundShort">Not bound</string>
+    <string name="mainPageDeviceBindStatusLabel">Binding status: </string>
+    <string name="mainPageNotBind">Device not bound</string>
+    <string name="mainPageOrganizationId">Organization ID</string>
+    <string name="mainPageNeedOrganizationId">Please enter organization ID</string>
+    <string name="mainPageBoundOrganizationName">Organization name</string>
+    <string name="mainPageBoundDeviceOrganizationName">Device name</string>
+    <string name="mainPageDeviceBindCode">Device binding code</string>
+    <string name="mainPageDeviceName">Device name</string>
+    <string name="mainPageDeviceBindButton">Bind</string>
+    <string name="mainPageDeviceBindQueryButton">Query binding</string>
+    <string name="mainPageDeviceBindQuerySent">Binding status query sent.</string>
+    <string name="mainPageDeviceBindOrganizationQuerySent">Organization query sent. Waiting for confirmation.</string>
+    <string name="mainPageDeviceBindConfirmTitle">Bind to this organization?</string>
+    <string name="mainPageDeviceBindConfirmYes">Yes</string>
+    <string name="mainPageDeviceBindConfirmNo">No</string>
+    <string name="mainPageDeviceBindRequestSent">Binding request sent. Waiting for server confirmation.</string>
+    <string name="mainPageDeviceBindMqttNotReady">MQTT is not connected. Check server zone or network.</string>
+    <string name="mainPageClearDeviceBinding">Unbind</string>
+    <string name="mainPageMqttConnected">Server connected</string>
+    <string name="mainPageMqttDisconnected">Server disconnected</string>
+    <string name="mainPageMqttRetryLink">link</string>
+    <string name="mainPageRcSnLabel">Rc</string>
+    <string name="mainPageUavSnLabel">Uav</string>
+
+    <string name="mainPageEntryFlight">Entry Flight</string>
+
+    <string name="mainPageEntryFlightConfirm">Login Confirm</string>
+    <string name="mainPageEntryFlightConfirmContent">Are you sure to enter without logging in (this will affect data synchronization, message notification, etc.)?</string>
+    <string name="mainPageEntryFlightInput">To Fly</string>
+    <string name="mainPageEntryFlightReturnLogin">To Login</string>
+    <string name="mainPageRc">RC</string>
+
+    <string name="mainPageProductNameCh4">BL-CH4</string>
+    <string name="mainPagePayloadIndex1">PayloadⅠ</string>
+    <string name="mainPagePayloadIndex2">PayloadⅡ</string>
+    <string name="mainPagePayloadIndex3">PayloadⅢ</string>
+    <string name="mainPagePayloadIndex4">PayloadⅣ</string>
+    <string name="mainPagePayloadIndexOther">Unknow Payload</string>
+    <string name="mainPageChangePwdSource">Source Pwd</string>
+    <string name="mainPageChangePwdNew">New Pwd</string>
+    <string name="mainPageChangePwdConfirm">Confirm Pwd</string>
+    <string name="mainPageProductNotConnect">Not Connected</string>
+    <string name="mainPageOtherProduct">Other</string>
+
+    <string name="mainPageLoginPwdError">Username/Password incorrect</string>
+    <string name="mainPageLoginError">Login failed,please retry</string>
+    <string name="mainPageNotLogin">User not logged</string>
+    <string name="mainPageQueryFailed">Query failed</string>
+    <string name="mainPageNeedSourcePwd">need old password</string>
+    <string name="mainPageNeedNewPwd">need new password</string>
+    <string name="mainPageNeedConfirmPwd">need confirm password</string>
+    <string name="mainPageNeedConfirmPwdCompare">confirm password need same as new password</string>
+
+    <string name="MainPageBasicConfig">Basic Config</string>
+    <string name="MainPageServerChoice">Server Zone</string>
+    <string name="MainPageServerAddr">Server Addr</string>
+    <string name="MainPageServerAddrUpdated">Server Addr Changed</string>
+
+    <string name="mainPageAppHasNewVersion">App has new version</string>
+    <string name="mainPagePayloadHasNewVersion">Payload has new version</string>
+
+    <!-- 应用更新界面-->
+    <string name="appUpdateSystemInfo">System Info</string>
+    <string name="appUpdateCheckUpdate">Check Update</string>
+    <string name="appUpdatePayloadNotValid">InValid Payload: please check mounted state</string>
+    <string name="appUpdateDownloaded">Downloaded</string>
+    <string name="clearDownloaded">Clear</string>
+    <string name="appUpdateUpdateNow">Update Now</string>
+    <string name="appUpdating">Upgrading</string>
+    <string name="appUpdateProgress">Progress</string>
+    <string name="appUpdateNoUpdate">No Update</string>
+    <string name="downloadError">Download failed,please retry</string>
+
+    <string name="appUpdateAppInfoTitle">App Info</string>
+    <string name="appUpdatePayloadInfoTitle">Payload Info</string>
+
+    <string name="appUpdateDownloadNow">Download Now</string>
+
+    <string name="appUpdatePayloadUpdateConfirm">Payload version upgrade confirmation</string>
+    <string name="appUpdatePayloadUpdateConfirmRemind">Upgrade process: ensure that the aircraft, remote control, load has been in the power state, do not power off halfway; The upgrade process takes about 10 minutes</string>
+    <string name="appUpdateStartUpdate">Start upgrade</string>
+    <string name="appUpdateReturnNoUpdate">No upgrade</string>
+
+    <string name="appUpdateUpgradeSuccess">Payload version upgraded</string>
+    <string name="appUpdateUpgradeSuccessRemind">Upgraded successfully!Recommendation: restart the UAV to confirm the upgrade of the load version.</string>
+    <string name="appUpdateProjectNotDownload">Project version not download</string>
+    <string name="appUpdateZipFileError">Project file incorrect,please re-download</string>
+    <string name="appUpdatePayloadInvalid">Payload invalid</string>
+    <string name="appUpdatePayloadInvalidFlyStatus">Please Upgrade in landing mode</string>
+    <string name="appUpdatePayloadInvalidPipeline">Load communication failed. Please restart and try again</string>
+    <string name="appUpdateSyncFileError">Sync file to payload failure</string>
+    <string name="appUpdatePayloadUpgradeError">Payload upgrade failure,please retry</string>
+    <string name="appUpdatePayloadSyncProgress">Pyaload sync progress</string>
+    <string name="appUpdateinit">Start Payload upgrade</string>
+    <string name="appUpdateuploading">Synchronizing file</string>
+    <string name="appUpdateuploadFailure">Synchronization failure</string>
+    <string name="appUpdateuploaded">Synchronized</string>
+    <string name="appUpdateupgradeFailure">Upgrade failure</string>
+    <string name="appUpdateupgraded">Upgraded</string>
+
+    <string name="appUpdateUpgradeFailed">Payload version upgrade failed</string>
+    <string name="appUpdateUpgradeFailedRemind">Upgrade failed,Please download and upgrade again</string>
+    <!--    飞行界面-->
+
+
+
+<!--    系统设置-->
+    <string name="pSetTitleFlightControl">Flight Control Setting</string>
+    <string name="pSetTitleObstacleAvoidance">Obstacle Avoidance Setting</string>
+    <string name="pSetTitleRC">RC Setting</string>
+    <string name="pSetTitleGraphTransfer">Graph Transfer Setting</string>
+    <string name="pSetTitleBattery">Battery Info</string>
+    <string name="pSetTitleGimbal">Gimbal Setting</string>
+    <string name="pSetTitleRTK">RTK Setting</string>
+    <string name="pSetTitleGeneral">General Setting</string>
+    <string name="pSetTitlePayload">Payload Setting</string>
+    <string name="pSetControlStickMode">Control Stick Mode</string>
+    <string name="pSetGimbalNotConnected">Gimbal Not Connected</string>
+    <string name="pSetMapType">Map type</string>
+    <string name="pSetMapTypeAmap">AMap</string>
+    <string name="pSetLiveString">Live Setting</string>
+    <string name="pSetLiveStringType">Live Type</string>
+    <string name="pSetPitchLimitExt">Pitch Limit Ext</string>
+    <string name="pSetMultiGimbalSync">Multi Gimbal Sync</string>
+    <string name="pSetGimbalIndex">Gimbal Index</string>
+    <string name="pSetGimbalIndexMain">Left Main</string>
+    <string name="pSetGimbalIndexRight">Right</string>
+    <string name="pSetGimbalIndexUp">Up</string>
+    <string name="pSetGimbalIndexOther">Other</string>
+    <string name="pSetGimbalFollowMode">Follow Mode</string>
+    <string name="pSetGimbalFree">Free</string>
+    <string name="pSetGimbalFollow">Follow</string>
+    <string name="pSetGimbalPitchSlowStartStop">Slow Pitch S/P</string>
+    <string name="pSetGimbalPitchMaximum">Pitch Maximum</string>
+    <string name="pSetGimbalYawSlowStartStop">Slow Yaw S/P</string>
+    <string name="pSetGimbalYawMaximum">Yaw Maximum</string>
+    <string name="pSetMethaneFilterConfig">Methane Filter Config</string>
+
+    <string name="pSetDisplayRealtimeData">Methane Realtime Data</string>
+
+    <string name="pSetMethaneThreshold">Methane Threshold</string>
+    <string name="alarm_photo_effective_threshold">Alarm photo threshold: %1$d ppm·m</string>
+    <string name="alarm_photo_threshold_unset">Alarm photos: set a methane threshold</string>
+    <string name="alarm_photo_threshold_invalid">Enter a non-negative whole number or leave the threshold empty.</string>
+    <string name="alarm_photo_threshold_pending">Alarm photo threshold %1$d ppm·m · Pending delivery</string>
+    <string name="alarm_photo_threshold_sent">Alarm photo threshold %1$d ppm·m · Sent, device application unconfirmed</string>
+    <string name="methane_alert_outputs">Methane sound and vibration (test)</string>
+    <string name="pSetCdThreshold">Light Intensity</string>
+    <string name="pSetSampleSize">Sample Size Limit</string>
+
+    <string name="pSetAlarmPhotoDistanceInterval">Alarm Photo Distance Interval</string>
+    <string name="pSetCh4ScanDiamter">Methane Scan Range</string>
+    <string name="pSetCh4AlarmTakePhotoPayload">Methane Alarm Takephoto</string>
+
+    <string name="pSetOtherPayload">Other Payload</string>
+    <string name="pSetCameraFocus">Adjust Camera Focus</string>
+    <string name="pSetMethanePositionType">Use Real Position(Beta)</string>
+    <string name="pSetMethanePositionTypeDesc">Disable:Use Aircraft Position\nEnable:Use Scan Real Position(Beta)\nPlease reload the relevant functions after operate</string>
+
+
+    <!--    航线库-->
+    <string name="wpTitleCloud">Cloud</string>
+    <string name="wpTitleLocal">Local</string>
+    <string name="waylineSearchHint">Enter route name to search</string>
+    <string name="wpWaylineImportTitle">Import Route file</string>
+    <string name="wpWaylineImportWaylineName">Name</string>
+    <string name="wpWaylineImportWaylineChoice">Select File</string>
+    <string name="wpWaylineFile">File</string>
+    <string name="wpHighMode">Height Mode</string>
+    <string name="wpWarnWaylineName">Place Input Route file Name</string>
+    <string name="wpWarnWaylineFile">Place Select Route file</string>
+    <string name="wpWarnWaylineHighMode">Place select Height Mode</string>
+    <string name="wpWaylineImportSuccess">Route file Import Success</string>
+    <string name="wpDistance">Distance</string>
+    <string name="wpPoints">Point</string>
+    <string name="wpEstimateTime">Estimate Time</string>
+
+    <!--    直播窗口-->
+    <string name="liveBtnStart">Start Live</string>
+    <string name="liveBtnStop">Stop Live</string>
+    <string name="liveQuality">Definition</string>
+    <string name="liveQualitySD">SD</string>
+    <string name="liveQualityHD">HD</string>
+    <string name="liveQualityFULLHD">FULL_HD</string>
+    <string name="liveParam">Live Param</string>
+    <string name="liveParamNetwork">Network</string>
+    <string name="liveParamFps">FPS</string>
+    <string name="liveParamVbps">Vbps</string>
+    <string name="liveParamNPacketCacheLen">CacheLen</string>
+    <string name="liveParamLoss">Loss</string>
+    <string name="liveParamRTT">RTT</string>
+
+<!--    ch4-->
+    <string name="charCh4">ch4</string>
+    <string name="charCd">LI</string>
+
+    <!--    数据同步-->
+    <string name="syncTitle">Data Upload</string>
+    <string name="syncVideo">Video</string>
+    <string name="syncPhoto">Photo</string>
+    <string name="syncMsg">Rerty Msg</string>
+    <string name="syncStart">Start Sync</string>
+    <string name="syncStop">Stop Sync</string>
+    <string name="syncUnitPCS"></string>
+    <string name="syncUnitbar"></string>
+    <string name="syncProgress">Upload progress</string>
+    <string name="syncDetailedProgress">Detailed Progress</string>
+    <string name="syncPulling">Pulling</string>
+    <string name="syncUploading">Uploading</string>
+    <string name="syncPullFailure">Pull Failure</string>
+    <string name="syncPushFailure">Push Failure</string>
+    <string name="syncRangeToday">Today</string>
+    <string name="syncRange3Days">3 Days</string>
+    <string name="syncRange7Days">7 Days</string>
+    <string name="syncCurrentPending">Current pending</string>
+    <string name="syncRangeStats">Range statistics</string>
+    <string name="syncGenerated">New</string>
+    <string name="syncWaitPull">Pull</string>
+    <string name="syncCached">Cache</string>
+    <string name="syncCompleted">Done</string>
+    <string name="syncMqttWaitSend">Pending</string>
+
+    <string name="mediaSyncPauseAction">Pause media sync</string>
+    <string name="mediaSyncPauseTitle">Pause media sync</string>
+    <string name="mediaSyncPauseContent">Choose how long to pause. Media sync is restored automatically after the app restarts.</string>
+    <string name="mediaSyncPauseMinutes">Pause for %1$d minutes</string>
+    <string name="mediaSyncUpgradePauseTitle">Media sync in progress</string>
+    <string name="mediaSyncUpgradePauseContent">Updating requires pausing the active media sync. It will not resume until the update finishes or is cancelled.</string>
+    <string name="mediaSyncPauseAndUpgrade">Pause and update</string>
+    <string name="mediaSyncResumeAction">Resume media sync</string>
+    <string name="mediaSyncResumeContent">Media sync is paused. Resume it now?</string>
+    <string name="syncWaitConfirmTitle">Clear pending sync data</string>
+    <string name="syncWaitConfirmContent">Clear all pending media and MQTT retry messages? These data will not be synchronized later.</string>
+    <string name="clearLocalCache">Clear local cache</string>
+    <string name="clearLocalCacheAction">Clear</string>
+    <string name="clearLocalCacheConfirmTitle">Clear local cache</string>
+    <string name="clearLocalCacheConfirmContent">Clear local temporary cache files? Account, binding, settings, routes, and history records will not be deleted.</string>
+    <string name="clearLocalCacheSuccess">Local cache cleared</string>
+    <string name="clearLocalCacheFailure">Failed to clear local cache</string>
+    <!--    飞前检查-->
+    <string name="flcTitle">Preflight Check</string>
+    <string name="flcPilotChecklist">View the full preflight checklist in DJI Pilot 2.</string>
+    <string name="flcStartStatusUnavailable">Waiting for takeoff status. If it remains unavailable, check and start the mission in DJI Pilot 2.</string>
+    <string name="flcReportedFailure">Flight controller reported a takeoff failure (%1$s)</string>
+    <string name="flcFCStatus">FC Status</string>
+    <string name="flcENGAGE"></string>
+    <string name="flcHaveSet">Have Set</string>
+    <string name="flcNotSet">Not Set</string>
+    <string name="flcNotConnect">Not Connect</string>
+    <string name="flcConnected">Connected</string>
+    <string name="flcNotOpen">Not Open</string>
+    <string name="flcReturnAltitude">Return Alt</string>
+    <string name="flcHighLimit">High Limit</string>
+    <string name="flcLossAction">Loss Action</string>
+    <string name="flcLossActionReturn">Return Home</string>
+    <string name="flcLossActionLanding">Landing</string>
+    <string name="flcLossActionHover">Hover</string>
+    <string name="flcLossActionUnknow">Unknow</string>
+    <string name="flcDistanceLimit">Distance Limit</string>
+    <string name="flcReturnPoint">Return Point</string>
+    <string name="flcControlStickMode">Control Stick Mode</string>
+    <string name="flcControlStickModeJP">JP</string>
+    <string name="flcControlStickModeUSA">USA</string>
+    <string name="flcControlStickModeCH">CH</string>
+    <string name="flcCustomBatteryAlarm">Custom Battery Alarm</string>
+    <string name="flcAvoidanceBehavior">Avoidance Behavior</string>
+    <string name="flcAvoidanceBehaviorFailure">Set avoidance Behavior failure</string>
+    <string name="flcAvoidanceBehaviorBrake">Brake</string>
+    <string name="flcAvoidanceBehaviorAlarm">Alarm</string>
+    <string name="flcBatteryLow">Low</string>
+    <string name="flcBatterySevereLow">Severe Low</string>
+    <string name="flcAvoidanceBehaviorClose">Close</string>
+    <string name="flcAvoidanceHorizontal">Avoidance Horizontal</string>
+    <string name="flcAvoidanceBehaviorUp">Avoidance Up</string>
+    <string name="flcAvoidanceBehaviorDown">Avoidance Donw</string>
+    <string name="flcTureOffLiving">Auto Live TakeOff</string>
+    <string name="flcTureOffRecord">Auto Record TakeOff</string>
+
+
+    <string name="wpcTitle">Waypoint Check</string>
+    <string name="wpcSafeTakeOff">Safe Takeoff Altitude</string>
+    <string name="wpcRampUpToStart">Ramp up to Start</string>
+    <string name="wpcWaylineSpeed">Waypoint Speed</string>
+    <string name="wpcWaylineFinishAction">Finish Action</string>
+    <string name="wpcWaylineFinishActionExit">Exit Waypoint</string>
+    <string name="wpcWaylineFinishActionReturn">Auto Return</string>
+    <string name="wpcWaylineFinishActionLanding">Landing</string>
+    <string name="wpcWaylineFinishActionReturnStart">Return To Start</string>
+
+    <string name="wpcLossAction">Loss Action</string>
+    <string name="wpcLossActionReturn">Auto Return</string>
+    <string name="wpcLossActionLanding">Landing</string>
+    <string name="wpcLossActionHover">Hovering</string>
+    <string name="wpcLossActionKeepExecuting">Continue Execution</string>
+
+    <string name="wpcWaylineUploadingMsg">Uploading route file,please be patient...</string>
+    <string name="wpcWaylineStartExecute">Execute</string>
+    <string name="wpcWaylineUpload">Upload Waypoint</string>
+    <string name="wpcWaylineInvalid">Invalid Waypoint</string>
+
+    <string name="wpcUnableTakeoff">Unable to Take Off</string>
+    <string name="wpcUnableTakeoffMsg">The uav unable to take off</string>
+
+
+    <string name="psdkNameCh4">ch4</string>
+    <string name="psdkLightIntensity">li</string>
+    <string name="psdkDistance">distance</string>
+    <string name="psdkTemp">temp</string>
+    <string name="psdkScanSetting">Setting</string>
+    <string name="psdkSwing">swing</string>
+    <string name="psdkScanFrequency">Frequency</string>
+    <string name="psdkScanAngle">Angle</string>
+    <string name="psdkSenSitivity">Sensitivity</string>
+
+
+    <string name="ServerTypeHk">Hk Server</string>
+    <string name="ServerTypeMain">Main Server</string>
+    <string name="ServerTypeCustom">Custom Server</string>
+
+    <string name="ccConfirmFormatSD">Confirm Format</string>
+    <string name="ccConfirmFormatSDContent">Please confirm format memory card?</string>
+    <string name="ccFormatSDCard">Format Memory Card</string>
+<!--    位置-->
+    <string name="positionFpv">FPV</string>
+    <string name="positionLeftMain">Left(Main)</string>
+    <string name="positionUp">Up</string>
+    <string name="positionRight">Right</string>
+    <string name="positionUnknow">Unknow</string>
+
+<!--    甲烷历史数据-->
+    <string name="history_capture_static">Static</string>
+    <string name="history_capture_flight">Flight</string>
+    <string name="history_capture_duration">Capture duration</string>
+    <string name="ch4historyTitle">History Data</string>
+    <string name="flight_history_data">History Data</string>
+    <string name="ch4historyInfoTitle"> Info</string>
+    <string name="ch4historyFlyTime">Duration</string>
+    <string name="ch4historyWaypoint">Waypoint</string>
+    <string name="ch4historyHour">h</string>
+    <string name="ch4historyMinute">m</string>
+    <string name="ch4historySecond">s</string>
+    <string name="ch4historyDataVersion">Data Version</string>
+    <string name="ch4historyRecordNum">Record Num</string>
+    <string name="ch4historyAlarmNum">Alarm Num</string>
+
+    <string name="ch4historyInfoList">Table</string>
+    <string name="ch4historyInfoChart">Chart</string>
+    <string name="ch4historyInfoTime">Time</string>
+    <string name="ch4historyInfoPosition">Position</string>
+
+    <string name="ch4historyInfoRecordNum">Record Num</string>
+    <string name="ch4historyInfoAlarm">Alarm</string>
+    <string name="ch4historyInfoPhoto">Photo</string>
+    <string name="ch4historyInfoExportTitle">Export Progress</string>
+
+    <string name="ch4historyExportSource">Source Data</string>
+    <string name="ch4historyExportSourceCsv">Source Data(csv)</string>
+    <string name="ch4historyExportScanPoint">Scan Point</string>
+    <string name="ch4historyExportPdf">Report(Excel)</string>
+    <string name="ch4historyExportWord">Report(Word)</string>
+
+    <string name="mediaLibAlbum">Album</string>
+    <string name="mediaLibEmpty">Empty Lib</string>
+    <string name="mediaLibClickRefresh">Click Refresh</string>
+
+    <string name="mapSetShowDataTile">Show Data Tile</string>
+    <string name="mapSetShowWayline">Show Wayline</string>
+    <string name="mapSetShowHeatMap">Show HeatMap</string>
+    <string name="mapSetTypeVector">Vector</string>
+    <string name="mapSetTypeSatellite">Satellite</string>
+
+    <string name="waylinePause">Pause</string>
+    <string name="waylineExecuting">Executing</string>
+    <string name="waylineErrNoUav">Aircraft not connected</string>
+    <string name="wpGroundReview">Route file review</string>
+    <string name="wpRelativeToTakeoff">Height relative to takeoff</string>
+    <string name="wpPlus2MiniReview">RC Plus 2 and Mini 3 Pro support file review here. Direct aircraft pairing is unavailable for this combination.</string>
+    <string name="wpReviewFile">Review KMZ</string>
+    <string name="wpReadingFile">Reading execution waylines…</string>
+    <string name="wpReadFileFailure">Unable to read the KMZ execution waylines. Select a Pilot 2 export containing wpmz/waylines.wpml.</string>
+    <string name="wpReviewSummary">File aircraft: %1$s · %2$s\n%3$d wayline(s), %4$d waypoint(s)</string>
+    <string name="wpConnectedAircraft">Connected aircraft: %1$s</string>
+    <string name="wpAttachedPayload">Attached payload: %1$s</string>
+    <string name="wpM4dVariantMismatch">The M4D/M4TD variant in the file differs from the connected main camera.</string>
+    <string name="wpReviewLeg">Wayline %1$d · %2$s</string>
+    <string name="wpReviewPoint">Point %1$d · %2$.6f, %3$.6f · %4$.1f m</string>
+    <string name="wpReviewHash">File SHA-256\n%1$s</string>
+    <string name="wpReviewOnly">Ground review only. No flight commands are sent.</string>
+    <string name="wpMiniPreviewOnly">Mini 3 Pro cannot execute native KMZ missions. Use ground review.</string>
+    <string name="wpM4dMismatch">This route is for the Matrice 4D series. The connected aircraft does not match.</string>
+    <string name="wpAircraftUnknown">Waiting for the aircraft model.</string>
+    <string name="wpOriginalSettings">The settings and actions saved in this KMZ will be used.</string>
+    <string name="waylineCannotExecute">Wayline Cannot Execute</string>
+    <string name="waylineRestart">Wayline Restart</string>
+    <string name="waylineRestartFailure">Wayline Restart Failure</string>
+    <string name="waylinePauseFailure">Wayline Pause Failure</string>
+    <string name="waylineStop">Stop</string>
+    <string name="waylineStoped">Wayline Stoped</string>
+    <string name="waylineStopFailure">Wayline Stop Failure</string>
+
+    <string name="cannotViewHistoryInFlying">Please check it after the plane lands </string>
+
+    <string name="rcRequestPairing">RequestPairing</string>
+    <string name="rcStoPairing">StopPairing</string>
+    <string name="rcRequestPairingFailure">StopPairing Failure</string>
+    <string name="rcStoPairingFailure">StopPairing Failure</string>
+
+    <string name="waylineFormatError">Route Format Error</string>
+    <string name="waylineLibraryUnavailable">The route parser is unavailable on this device. Import failed.</string>
+    <string name="loadAvoidanceFailure">Avoidance Behavior Failure</string>
+    <string name="returnPointSetSuccess">Return Point Set Success</string>
+    <string name="returnPointSetFailure">Return Point Set Failure</string>
+    <string name="returnPointSetFailureNoRcLocation">Return Point Set Failure: no rc location</string>
+    <string name="rcModelSetSuccess">Rc Mode set Success</string>
+    <string name="invalidLimitHeight">Invalid Limit Height</string>
+    <string name="limitHeightSetSuccess">Limit Height Set Success</string>
+    <string name="invalidLimitDistance">Invalid Limit Distance</string>
+    <string name="limitDistanceSetSuccess">Limit Distance Set Success</string>
+    <string name="invalidReturnHeight">Invalid Return Altitude</string>
+    <string name="ReturnHeightSetSuccess">Return Altitude Set Success</string>
+    <string name="LostActionSetSuccess">Lost Action Set Success</string>
+    <string name="UploadWaylineFailure">Route upload Failure</string>
+    <string name="GetWaylineFailure">Load Wayline Failure</string>
+
+    <string name="NotValideProjectVersion">No valid project version</string>
+    <string name="pGimbalBackCenter">Gimbal Back Center</string>
+    <string name="pGimbalDown">Gimbal Down</string>
+    <string name="pGimbalYawCenter">Gimbal Yaw Center</string>
+    <string name="pGimbalPitchDown">Gimbal Pitch Down</string>
+
+    <string name="pPayloadGimbalBackCenter">Payload Back Center</string>
+    <string name="pPayloadGimbalDown">Payload Down</string>
+    <string name="pPayloadGimbalYawCenter">Payload Yaw Center</string>
+    <string name="pPayloadGimbalPitchDown">Payload Pitch Down</string>
+
+    <string name="LiveSetSaveFailure">Live Param Save Failure</string>
+    <string name="LiveSetSaved">Live Param Saved</string>
+
+    <string name="EntryMediaLibFailure">Entry MediaLib Error</string>
+    <string name="ExitMediaLib">Exit MediaLib</string>
+    <string name="ExitMediaLibFailure">Exit MediaLib Failure</string>
+    <string name="PullMediaFailure">Pull Media Failure</string>
+    <string name="WaylineSaved">Wayline Saved</string>
+    <string name="WaylineDeleteFailure">Wayline Delete Failure</string>
+
+    <string name="clearAllHistory">Confirm clear all history</string>
+    <string name="clearCurrentHistory">Confirm clear current history</string>
+
+    <string name="needLogin">Please Login Device</string>
+    <string name="mediaUploadFailed">Media upload failed. Please try again.</string>
+    <string name="mediaUploadFinish">Media uploaded.</string>
+
+    <string name="RemindTaskFinish">Task Reminder</string>
+    <string name="RemindTaskFinishDesc">You have completed a flight mission, you can check it;Media file will be uploaded auto</string>
+    <string name="RemindToView">To View</string>
+    <string name="RemindToClose">Continue</string>
+
+    <string name="wpImportRoute">Import Route</string>
+    <string name="wpCreateRoute">Create Route</string>
+    <string name="wpPointRoute">Waypoint</string>
+    <string name="wpPointText">Waypoints</string>
+    <string name="wpHeightMode">Altitude Mode</string>
+
+    <string name="wpHeightModeRelative">Relative to Takeoff Point(ALT)</string>
+    <string name="wpHeightModeRelativeShort">Relative Altitude</string>
+    <string name="wpHeightModeEgm96">ASL(EGM96)</string>
+    <string name="wpHeightModeRelativeDesc">Diff between the current altitude of the aircraft and the takeoff point</string>
+    <string name="wpHeightModeEgm96Desc">The current altitude of the aircraft</string>
+    <string name="wpShowWaypointHeight">Show Waypoint Altitude</string>
+    <string name="wpShowWaypointDistance">Show Waypoint Distance</string>
+    <string name="wpSafeTakeOffHeight">Safe Takeoff Altitude</string>
+    <string name="wpClimbToStartPoint">Climb to start point</string>
+    <string name="wpSpeed">Speed</string>
+
+    <string name="wpWaypointHeadingMode">Aircraft Yaw</string>
+    <string name="wpWaypointHeadingModeFollow">Along the Route</string>
+    <string name="wpWaypointHeadingManually">Manual</string>
+    <string name="wpWaypointHeadingFixed">Lock Yaw Axis</string>
+    <string name="wpWaypointHeadingSmooth">Defined</string>
+    <string name="wpGimbalPitchMode">Gimbal Control</string>
+    <string name="wpGimbalPitchModeManually">Manual</string>
+    <string name="wpGimbalPitchModeUsePoint">For Each Waypoint</string>
+    <string name="wpWaypointTurnMode">Waypoint Type</string>
+    <string name="wpWaypointTurnModeTurn">Coordinated turn.Skips waypoint</string>
+    <string name="wpWaypointTurnStopModeDiscontinuity">Straight route.Aircraft stops</string>
+    <string name="wpWaypointTurnModeStopContinuity">Curved route.Aircraft stops</string>
+    <string name="wpWaypointTurnModePassContinuity">Curved route.Aircraft continues</string>
+    <string name="wpFinishAction">Upon Completion</string>
+    <string name="wpFinishActionExist">Exit Route Mode</string>
+    <string name="wpFinishActionGoHome">Return To Home</string>
+    <string name="wpFinishActionLand">Land</string>
+    <string name="wpFinishActionHover">Return to start point and hover</string>
+    <string name="wpTakeOffSpeed">Takeoff Speed</string>
+    <string name="wpAircraftRotation">Aircraft Rotation</string>
+    <string name="wpAircraftRotationClockwise">Clockwise</string>
+    <string name="wpAircraftRotationCounterClockwise">Counterclockwise</string>
+    <string name="wpAircraftRotationAuto">Auto</string>
+    <string name="wpGimbalPitchAngle">Gimbal Pitch</string>
+    <string name="wpWaypointAction">Actions</string>
+    <string name="wpWaypointActionAdd">Add Action</string>
+    <string name="wpWaypointPosition">Position</string>
+    <string name="wpCreate">new</string>
+    <string name="wpWaylineText">Wayline</string>
+    <string name="wpWaypointAddSuccess">Route Create Success</string>
+    <string name="wpWaypointEditSuccess">Route Edit Success</string>
+    <string name="wpFollowWayline">Follow Route</string>
+    <string name="mapRulerMessage">Map distance measurement</string>
+    <string name="mapDefaultMessage">Default state of the map</string>
+
+    <string name="payloadIndexNameFpv">FPV</string>
+    <string name="payloadIndexNameLeft">Left</string>
+    <string name="payloadIndexNameRight">Right</string>
+    <string name="payloadIndexNameUp">Up</string>
+    <string name="payloadIndexNameIndex3">Index3</string>
+    <string name="payloadIndexNameUpTypeC">UP(C)</string>
+    <string name="payloadIndexNameUpTypeCExtOne">UP(C_EXT)</string>
+    <string name="payloadIndexNameIndex6">Index6</string>
+    <string name="payloadIndexNameIndex8">Index8</string>
+    <string name="payloadIndexNameIndex9">Index9</string>
+    <string name="payloadIndexNameIndex10">Index10</string>
+    <string name="payloadIndexNameIndex11">Index11</string>
+    <string name="payloadIndexNameIndex12">Index12</string>
+    <string name="payloadIndexNameAggregation">Aggregation</string>
+    <string name="payloadIndexNameVisionAssist">Vision_assist</string>
+    <string name="payloadIndexNamePort1">Port1</string>
+    <string name="payloadIndexNamePort2">Port2</string>
+    <string name="payloadIndexNamePort3">Port3</string>
+    <string name="payloadIndexNamePort4">Port4</string>
+    <string name="payloadIndexNamePort5">Port5</string>
+    <string name="payloadIndexNamePort6">Port6</string>
+    <string name="payloadIndexNamePort7">Port7</string>
+    <string name="payloadIndexNamePort8">Port8</string>
+    <string name="payloadIndexNameUnknow">Unknow</string>
+
+    <string name="floatWindowsMsgIsEmpty">Payload msg is empty</string>
+
+    <!-- Pilot plugin management display information (default/fallback language) -->
+    <string name="dji_open_pilot_plugin_name">CH4 Assistant</string>
+    <string name="dji_open_pilot_plugin_developer">BLV TECH</string>
+    <string name="dji_open_pilot_plugin_description">Multi-gas Detection</string>
+    <string name="preview_waiting_for_gimbal">Gimbal video paused. Waiting for the stream to resume.</string>
+    <string name="preview_no_packets">No video data · Tap to retry</string>
+    <string name="preview_check_pilot">No video from Pilot. Open the flight view in Pilot, then return here.</string>
+    <string name="preview_no_frames">Video received, picture stalled · Tap to retry</string>
+    <string name="flight_inspection">Methane inspection</string>
+    <string name="flight_live">Live</string>
+    <string name="flight_plot">Plot</string>
+    <string name="flight_chart">Live chart</string>
+    <string name="flight_magnify">Magnify</string>
+    <string name="flight_photo">Photo</string>
+    <string name="flight_record">Record</string>
+    <string name="flight_shutter">Shutter</string>
+    <string name="flight_start_recording">Start recording</string>
+    <string name="flight_stop_recording">Stop</string>
+    <string name="flight_media">Media</string>
+    <string name="flight_camera_config">Camera</string>
+    <string name="flight_to_photo">Photo mode</string>
+    <string name="flight_to_video">Video mode</string>
+    <string name="preparation_title">Device preparation</string>
+    <string name="preparation_aircraft">Aircraft</string>
+    <string name="preparation_binding">Device binding</string>
+    <string name="preparation_pairing">Pairing</string>
+    <string name="preparation_waiting_pair">Awaiting pairing</string>
+    <string name="preparation_waiting_connection">Awaiting connection</string>
+    <string name="preparation_channel">Channel %1$s</string>
+    <string name="preparation_payload">Payload</string>
+    <string name="return_to_pilot">Back to Pilot 2</string>
+    <string name="pilot_unavailable">Could not open DJI Pilot 2</string>
+    <string name="methane_window_settings_title">Methane window settings</string>
+    <string name="methane_window_show_settings">Show settings in the window</string>
+    <string name="flow_rate">Flow Rate</string>
+    <string name="flow_rate_estimate">Estimate</string>
+    <string name="flow_rate_number" translatable="false">%1$,.2f</string>
+    <string name="flow_rate_low_wind">Low wind · %1$.2f m/s</string>
+    <string name="flow_rate_waiting">Waiting for sample</string>
+    <string name="flow_rate_stale">Sample out of date</string>
+    <string name="flow_rate_time_invalid">Invalid sample time</string>
+    <string name="flow_rate_gps_invalid">GPS position unavailable</string>
+    <string name="flow_rate_concentration_invalid">No valid methane reading</string>
+    <string name="flow_rate_below_threshold">Below 1 ppm·m</string>
+    <string name="flow_rate_ground_speed_invalid">No valid ground speed</string>
+    <string name="flow_rate_wind_invalid">No valid wind speed</string>
+    <string name="flow_rate_out_of_range">Flow rate out of range</string>
+    <string name="methane_window_settings_visible">Settings shown</string>
+    <string name="methane_window_settings_hidden">Settings hidden</string>
+    <string name="back_to_psdk_settings">Back to PSDK settings</string>
+    <string name="history_methane_metrics">Wind speed %1$s m/s   ·   Wind direction %2$s   ·   Estimated methane emission rate %3$s g/h</string>
+    <string name="history_wind_calm">Calm or unreported</string>
+    <string name="history_wind_n">N</string>
+    <string name="history_wind_ne">NE</string>
+    <string name="history_wind_e">E</string>
+    <string name="history_wind_se">SE</string>
+    <string name="history_wind_s">S</string>
+    <string name="history_wind_sw">SW</string>
+    <string name="history_wind_w">W</string>
+    <string name="history_wind_nw">NW</string>
+    <string name="preview_diagnostics">Preview diagnostics</string>
+    <string name="preview_payload">Payload camera</string>
+    <string name="preview_wait_link">Waiting for Pilot and aircraft connection</string>
+    <string name="preview_find_source">Waiting for payload recognition · Check again</string>
+    <string name="preview_enable_pilot">%1$s paused · Restore and select in Pilot</string>
+    <string name="preview_enable_local">%1$s paused · Check source</string>
+    <string name="preview_receive_retry">%1$s · No video packets · Retry</string>
+    <string name="preview_render_retry">%1$s · Display stalled · Retry</string>
+    <string name="preview_enhanced">On-device preview recovery</string>
+    <string name="preview_automatic">Automatic recovery</string>
+    <string name="preview_replay">Pilot video subscription compatibility</string>
+    <string name="preview_export">Export diagnostics</string>
+    <string name="preview_saved">Preview diagnostics saved</string>
+    <string name="preview_save_failed">Could not save preview diagnostics</string>
+</resources>

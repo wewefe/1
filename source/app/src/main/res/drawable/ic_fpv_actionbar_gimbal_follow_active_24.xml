@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="24dip"
+    android:width="24dip"
+    android:viewportWidth="24.0"
+    android:viewportHeight="24.0"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+    <path android:fillColor="@drawable/_ic_fpv_actionbar_gimbal_follow_active_24__0" android:pathData="M5.6,2l12.6316,0l-5.7895,14.2105l-1.0526,0z" android:strokeColor="#00000000" android:strokeWidth="1.0" android:fillType="evenOdd" />
+    <path android:fillColor="@drawable/_ic_fpv_actionbar_gimbal_follow_active_24__1" android:pathData="M5.6,2l0.7895,0l5,14.2105l-0.7895,0z" android:strokeColor="#00000000" android:strokeWidth="1.0" android:fillType="evenOdd" />
+    <path android:fillColor="@drawable/_ic_actionbar_menu_gimbal_free_24__0" android:pathData="M18.2316,2l-0.7895,0l-5,14.2105l0.7895,0z" android:strokeColor="#00000000" android:strokeWidth="1.0" android:fillType="evenOdd" />
+    <path android:fillColor="#ffffffff" android:pathData="M11.7073,8.6055L19.1096,22.5059L11.9328,18.9572L5.0565,22.8864L11.7073,8.6055Z" android:strokeColor="#ff000000" android:strokeWidth="1.0" android:strokeAlpha="0.3" android:fillType="evenOdd" />
+</vector>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mapbox_access_token" translatable="false">REPLACE_ME</string>
+    <string name="mqtt_main_base_url" translatable="false">tcp://iot.kingfisheruav.com:1883</string>
+    <string name="mqtt_main_username" translatable="false">REPLACE_ME</string>
+    <string name="mqtt_main_password" translatable="false">REPLACE_ME</string>
+    <string name="mqtt_hk_base_url" translatable="false">tcp://it.kingfisheruav.com:1883</string>
+    <string name="mqtt_hk_username" translatable="false">REPLACE_ME</string>
+    <string name="mqtt_hk_password" translatable="false">REPLACE_ME</string>
+</resources>

@@ -1,0 +1,25 @@
+package com.kingfisheruav.uavbase.models.dto
+
+data class HistoryRecordInfoDTO(
+    var createTimeStr:String,
+    var lat:String,
+    var lon:String,
+    var version:String,
+    var orderBy:Int,
+    var centerPointLat:String,
+    var centerPointLon:String,
+    var id:String,
+    var altitude:Double,
+    var yaw:Double,
+    var yl1:Double,
+    var yl2:Double,
+    var yl4:Double,
+    var ch4Avg:Double,
+    var ch4Min:Double,
+    var ch4Max:Double,
+    var ch4All:String,
+    var cdAvg:Double,
+    var cdMin:Double,
+    var cdMax:Double,
+    var cdAll:String,
+)

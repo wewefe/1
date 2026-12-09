@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<plugin xmlns:dop="https://dji.com/open-pilot"
+    dop:id="com.kingfisheruav.uavbase.v3"
+    dop:name="CH4 Assistant"
+    dop:version="2.0.5"
+    dop:developer="BLV Tech"
+    dop:description="Multi-gas Detection" />

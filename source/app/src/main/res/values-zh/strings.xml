@@ -1,0 +1,640 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--    通用字段内容-->
+    <string name="commonConfirm">确认</string>
+    <string name="commonCancel">取消</string>
+    <string name="commonVersion">版本</string>
+    <string name="commonNewVersion">新版本</string>
+    <string name="commonUpdateReleaseNote">更新说明</string>
+
+    <string name="commonSave">保存</string>
+    <string name="commonAbout">关于</string>
+    <string name="commonSerialNumber">序列号</string>
+    <string name="commonNoMore">没有更多数据了...</string>
+    <string name="commonSuccess">成功</string>
+    <string name="commonFailure">失败</string>
+    <string name="commonFinish">完成</string>
+    <string name="commonRemind">提示</string>
+    <string name="commonNextStep">下一步</string>
+    <string name="commonLastStep">上一步</string>
+    <string name="commonOpen">打开</string>
+    <string name="commonClose">关闭</string>
+    <string name="commonPosition">位置</string>
+    <string name="commonSelect">选择</string>
+    <string name="commonSelectAll">全选</string>
+    <string name="commonUnSelect">取消全选</string>
+    <string name="commonDelete">删除</string>
+    <string name="downloadError">下载失败，请重试</string>
+
+
+    <!--    主页面字段内容-->
+    <string name="mainPageLoginOut">退出登录</string>
+    <string name="mainPageLogin">登录</string>
+    <string name="mainPageChangePwd">修改密码</string>
+    <string name="mainPageUsername">用户名</string>
+    <string name="mainPagePassword">密码</string>
+    <string name="mainPageWelcome">欢迎您，请安全驾驶</string>
+    <string name="mainPageLoginError">登录失败，请重试</string>
+    <string name="mainPageDeviceBound">设备已绑定</string>
+    <string name="mainPageDeviceBoundShort">已绑定</string>
+    <string name="mainPageDeviceNotBoundShort">未绑定</string>
+    <string name="mainPageDeviceBindStatusLabel">是否绑定：</string>
+    <string name="mainPageNotBind">设备未绑定</string>
+    <string name="mainPageOrganizationId">组织ID</string>
+    <string name="mainPageNeedOrganizationId">请输入组织ID</string>
+    <string name="mainPageBoundOrganizationName">组织名称</string>
+    <string name="mainPageBoundDeviceOrganizationName">设备名称</string>
+    <string name="mainPageDeviceBindCode">设备绑定码</string>
+    <string name="mainPageDeviceName">设备名称</string>
+    <string name="mainPageDeviceBindButton">绑定</string>
+    <string name="mainPageDeviceBindQueryButton">查询绑定信息</string>
+    <string name="mainPageDeviceBindQuerySent">绑定信息查询请求已发送</string>
+    <string name="mainPageDeviceBindOrganizationQuerySent">组织信息查询请求已发送，请等待确认</string>
+    <string name="mainPageDeviceBindConfirmTitle">是否绑定到当前组织下？</string>
+    <string name="mainPageDeviceBindConfirmYes">是</string>
+    <string name="mainPageDeviceBindConfirmNo">否</string>
+    <string name="mainPageDeviceBindRequestSent">绑定请求已发送，请等待服务端确认</string>
+    <string name="mainPageDeviceBindMqttNotReady">MQTT未连接，请检查服务区域或网络</string>
+    <string name="mainPageClearDeviceBinding">解除绑定</string>
+    <string name="mainPageMqttConnected">服务端已连接</string>
+    <string name="mainPageMqttDisconnected">服务端未连接</string>
+    <string name="mainPageMqttRetryLink">link</string>
+    <string name="mainPageRcSnLabel">Rc</string>
+    <string name="mainPageUavSnLabel">Uav</string>
+
+    <string name="mainPageEntryFlight">进入飞行界面</string>
+    <string name="mainPageNotLogin">用户未登录</string>
+    <string name="mainPageQueryFailed">查询失败</string>
+    <string name="mainPageNeedSourcePwd">请输入原密码</string>
+    <string name="mainPageNeedNewPwd">请输入新密码</string>
+    <string name="mainPageNeedConfirmPwd">请输入确认密码</string>
+    <string name="mainPageNeedConfirmPwdCompare">确认密码要与新密码一致</string>
+
+    <string name="mainPageEntryFlightConfirm">登录确认</string>
+    <string name="mainPageEntryFlightConfirmContent">确认在未登录情况下进入吗（未登录会影响数据同步、消息通知等）？</string>
+    <string name="mainPageEntryFlightInput">直接进入</string>
+    <string name="mainPageEntryFlightReturnLogin">返回登录</string>
+    <string name="mainPageRc">遥控器</string>
+
+    <string name="mainPageProductNameCh4">甲烷检测仪</string>
+    <string name="mainPagePayloadIndex1">负载Ⅰ</string>
+    <string name="mainPagePayloadIndex2">负载Ⅱ</string>
+    <string name="mainPagePayloadIndex3">负载Ⅲ</string>
+    <string name="mainPagePayloadIndex4">负载Ⅳ</string>
+    <string name="mainPagePayloadIndexOther">未知负载</string>
+    <string name="mainPageChangePwdSource">原密码</string>
+    <string name="mainPageChangePwdNew">新密码</string>
+    <string name="mainPageChangePwdConfirm">确认密码</string>
+
+    <string name="mainPageProductNotConnect">未连接</string>
+    <string name="mainPageOtherProduct">其他设备</string>
+
+
+    <string name="mainPageLoginPwdError">账号、密码错误</string>
+
+    <string name="MainPageBasicConfig">基础配置</string>
+    <string name="MainPageServerChoice">服务区域</string>
+    <string name="MainPageServerAddr">服务地址</string>
+    <string name="MainPageServerAddrUpdated">服务端地址已更新</string>
+    <string name="mainPageAppHasNewVersion">应用有新版本</string>
+    <string name="mainPagePayloadHasNewVersion">负载有新版本</string>
+    <!-- 应用更新界面-->
+    <string name="appUpdateSystemInfo">系统信息</string>
+    <string name="appUpdateCheckUpdate">检查更新</string>
+    <string name="appUpdatePayloadNotValid">负载无法识别：请确认是否挂载</string>
+    <string name="appUpdateDownloaded">已下载</string>
+    <string name="clearDownloaded">清除</string>
+    <string name="appUpdateUpdateNow">立即更新</string>
+    <string name="appUpdateProgress">下载进度</string>
+    <string name="appUpdateNoUpdate">暂无更新</string>
+
+    <string name="appUpdateAppInfoTitle">应用信息</string>
+    <string name="appUpdatePayloadInfoTitle">负载信息</string>
+    <string name="appUpdateDownloadNow">开始下载</string>
+    <string name="appUpdatePayloadUpdateConfirm">负载版本升级确认</string>
+    <string name="appUpdatePayloadUpdateConfirmRemind">升级过程中：确保飞机、遥控器、负载一直处于通电状态，不要中途断电；升级过程大概10分钟左右</string>
+    <string name="appUpdateStartUpdate">开始升级</string>
+    <string name="appUpdateReturnNoUpdate">暂不升级</string>
+
+    <string name="appUpdateUpgradeSuccess">负载版本升级成功</string>
+    <string name="appUpdateUpgradeSuccessRemind">版本升级完成，建议：重启无人机确认负载版本升级情况。</string>
+    <string name="appUpdateProjectNotDownload">工程版本未下载</string>
+    <string name="appUpdateZipFileError">工程文件格式错误，请重新下载</string>
+    <string name="appUpdating">升级中</string>
+    <string name="appUpdatePayloadInvalid">无效负载</string>
+    <string name="appUpdatePayloadInvalidFlyStatus">请在无人机待机状态下升级</string>
+    <string name="appUpdatePayloadInvalidPipeline">负载通讯失败，请重新启动后再尝试</string>
+    <string name="appUpdateSyncFileError">同步文件到负载失败</string>
+    <string name="appUpdatePayloadUpgradeError">负载升级失败，请重试</string>
+
+    <string name="appUpdatePayloadSyncProgress">负载升级进度</string>
+    <string name="appUpdateinit">开始负载升级</string>
+    <string name="appUpdateuploading">同步版本文件中</string>
+    <string name="appUpdateuploadFailure">同步版本文件失败</string>
+    <string name="appUpdateuploaded">版本文件同步完成</string>
+    <string name="appUpdateupgradeFailure">版本升级失败</string>
+    <string name="appUpdateupgraded">版本升级完成</string>
+
+    <string name="appUpdateUpgradeFailed">负载版本升级失败</string>
+    <string name="appUpdateUpgradeFailedRemind">版本升级失败，请重新下载执行升级</string>
+
+    <!--    飞行界面-->
+
+
+
+    <!--    系统设置-->
+    <string name="pSetTitleFlightControl">飞控参数设置</string>
+    <string name="pSetTitleObstacleAvoidance">感知避障设置</string>
+    <string name="pSetTitleRC">遥控器设置</string>
+    <string name="pSetTitleGraphTransfer">图传设置</string>
+    <string name="pSetTitleBattery">智能电池信息</string>
+    <string name="pSetTitleGimbal">云台设置</string>
+    <string name="pSetTitleRTK">精准定位设置</string>
+    <string name="pSetTitleGeneral">通用设置</string>
+    <string name="pSetTitlePayload">Payload设置</string>
+    <string name="pSetControlStickMode">摇杆模式</string>
+    <string name="pSetGimbalNotConnected">云台未连接</string>
+    <string name="pSetMapType">地图选择</string>
+    <string name="pSetMapTypeAmap">高德地图</string>
+    <string name="pSetLiveString">直播设置</string>
+    <string name="pSetLiveStringType">直播类型</string>
+    <string name="pSetPitchLimitExt">云台俯仰限位扩展</string>
+    <string name="pSetMultiGimbalSync">多云台同步</string>
+    <string name="pSetGimbalIndex">云台选择</string>
+    <string name="pSetGimbalIndexMain">主云台</string>
+    <string name="pSetGimbalIndexRight">右云台</string>
+    <string name="pSetGimbalIndexUp">上云台</string>
+    <string name="pSetGimbalIndexOther">其他云台</string>
+    <string name="pSetGimbalFollowMode">云台模式</string>
+    <string name="pSetGimbalFree">自由模式</string>
+    <string name="pGimbalBackCenter">云台回中</string>
+    <string name="pSetGimbalFollow">跟随模式</string>
+    <string name="pSetGimbalPitchSlowStartStop">云台俯仰缓启/停</string>
+    <string name="pSetGimbalPitchMaximum">云台俯仰轴最大速度</string>
+    <string name="pSetGimbalYawSlowStartStop">云台偏航缓启/停</string>
+    <string name="pSetGimbalYawMaximum">云台偏航轴最大速度</string>
+    <string name="pSetMethaneFilterConfig">进入滤波配置</string>
+
+    <string name="pSetDisplayRealtimeData">显示实时数据</string>
+    <string name="pSetMethaneThreshold">甲烷浓度阈值</string>
+    <string name="alarm_photo_effective_threshold">告警拍照生效阈值 %1$d ppm·m</string>
+    <string name="alarm_photo_threshold_unset">告警拍照待设置甲烷浓度阈值</string>
+    <string name="alarm_photo_threshold_invalid">阈值可留空，或填写大于等于 0 的整数。</string>
+    <string name="alarm_photo_threshold_pending">告警拍照阈值 %1$d ppm·m，待下发</string>
+    <string name="alarm_photo_threshold_sent">告警拍照阈值 %1$d ppm·m，已下发，设备生效待确认</string>
+    <string name="methane_alert_outputs">甲烷声振提醒（测试）</string>
+    <string name="pSetCdThreshold">甲烷光强阈值</string>
+    <string name="pSetSampleSize">甲烷样本数量阈值</string>
+    <string name="pSetAlarmPhotoDistanceInterval">异常拍照距离间隔</string>
+    <string name="pSetCh4ScanDiamter">甲烷扫描范围</string>
+    <string name="pSetCh4AlarmTakePhotoPayload">告警拍照设备</string>
+
+
+    <string name="pSetOtherPayload">其他负载</string>
+    <string name="pSetCameraFocus">相机聚焦框调整</string>
+    <string name="pSetMethanePositionType">使用实际位置(Beta)</string>
+    <string name="pSetMethanePositionTypeDesc">关闭：使用飞机实际位置\n开启：使用负载扫描的实际位置(Beta)\n请在配置后重新打开相关功能</string>
+
+    <!--    航线库-->
+    <string name="wpTitleCloud">云航线</string>
+    <string name="wpTitleLocal">本地航线</string>
+    <string name="waylineSearchHint">请输入航线名称搜索</string>
+    <string name="wpWaylineImportTitle">航线导入</string>
+    <string name="wpWaylineImportWaylineName">航线名称</string>
+    <string name="wpWaylineImportWaylineChoice">选择航线</string>
+    <string name="wpWaylineFile">航线文件</string>
+    <string name="wpHighMode">高度模式</string>
+    <string name="wpWarnWaylineName">请输入航线名称</string>
+    <string name="wpWarnWaylineFile">请选择航线文件</string>
+    <string name="wpWarnWaylineHighMode">请选择高度模式</string>
+    <string name="wpWaylineImportSuccess">航线已导入</string>
+
+    <string name="wpDistance">航线长度</string>
+    <string name="wpPoints">航点数</string>
+    <string name="wpEstimateTime">预计时间</string>
+
+<!--    直播窗口-->
+    <string name="liveBtnStart">开始直播</string>
+    <string name="liveBtnStop">暂停直播</string>
+    <string name="liveQuality">清晰度</string>
+    <string name="liveQualitySD">标清</string>
+    <string name="liveQualityHD">高清</string>
+    <string name="liveQualityFULLHD">超清</string>
+    <string name="liveParam">直播参数</string>
+    <string name="liveParamNetwork">当前网络</string>
+    <string name="liveParamFps">帧率</string>
+    <string name="liveParamVbps">码率</string>
+    <string name="liveParamNPacketCacheLen">缓冲队列长度</string>
+    <string name="liveParamLoss">丢包率</string>
+    <string name="liveParamRTT">延迟</string>
+
+    <!--    ch4-->
+    <string name="charCh4">甲烷</string>
+    <string name="charCd">光强</string>
+<!--    数据同步-->
+    <string name="syncTitle">数据同步</string>
+    <string name="syncVideo">视频</string>
+    <string name="syncPhoto">照片</string>
+    <string name="syncMsg">重试消息</string>
+    <string name="syncStart">开始同步</string>
+    <string name="syncStop">暂停同步</string>
+    <string name="syncUnitPCS">个</string>
+    <string name="syncUnitbar">条</string>
+    <string name="syncProgress">上传进度</string>
+    <string name="syncDetailedProgress">详细进度</string>
+    <string name="syncPulling">拉取中</string>
+    <string name="syncUploading">上传中</string>
+    <string name="syncPullFailure">拉取失败</string>
+    <string name="syncPushFailure">上传失败</string>
+    <string name="syncRangeToday">今日</string>
+    <string name="syncRange3Days">近3日</string>
+    <string name="syncRange7Days">近7日</string>
+    <string name="syncCurrentPending">当前待处理</string>
+    <string name="syncRangeStats">范围统计</string>
+    <string name="syncGenerated">生成</string>
+    <string name="syncWaitPull">待拉取</string>
+    <string name="syncCached">已缓存</string>
+    <string name="syncCompleted">已完成</string>
+    <string name="syncMqttWaitSend">待发送</string>
+    <string name="mediaSyncPauseAction">暂停媒体同步</string>
+    <string name="mediaSyncPauseTitle">暂停媒体同步</string>
+    <string name="mediaSyncPauseContent">请选择暂停时长，应用重启后将自动恢复媒体同步。</string>
+    <string name="mediaSyncPauseMinutes">暂停 %1$d 分钟</string>
+    <string name="mediaSyncUpgradePauseTitle">媒体同步进行中</string>
+    <string name="mediaSyncUpgradePauseContent">升级需要暂停正在进行的媒体同步。升级结束或取消前不会自动恢复。</string>
+    <string name="mediaSyncPauseAndUpgrade">暂停并升级</string>
+    <string name="mediaSyncResumeAction">开启媒体同步</string>
+    <string name="mediaSyncResumeContent">媒体同步当前已暂停，是否立即开启？</string>
+    <string name="syncWaitConfirmTitle">清除待同步数据确认</string>
+    <string name="syncWaitConfirmContent">确认清除所有待处理媒体和 MQTT 重试消息吗？清除后这些数据不会继续同步。</string>
+    <string name="clearLocalCache">清除本地缓存</string>
+    <string name="clearLocalCacheAction">清除</string>
+    <string name="clearLocalCacheConfirmTitle">清除本地缓存</string>
+    <string name="clearLocalCacheConfirmContent">确认清除本机临时缓存文件吗？账号、绑定信息、基础配置、航线和历史记录不会删除。</string>
+    <string name="clearLocalCacheSuccess">本地缓存已清除</string>
+    <string name="clearLocalCacheFailure">本地缓存清除失败</string>
+
+<!--    飞前检查-->
+    <string name="flcTitle">飞前检查</string>
+    <string name="flcPilotChecklist">完整飞前检查结果请在 DJI Pilot 2 中查看。</string>
+    <string name="flcStartStatusUnavailable">正在等待起飞状态。若持续收不到状态，请在 DJI Pilot 2 中检查并执行航线。</string>
+    <string name="flcReportedFailure">飞控上报无法起飞（%1$s）</string>
+    <string name="flcFCStatus">飞控状态</string>
+    <string name="flcENGAGE">挡</string>
+    <string name="flcHaveSet">已设置</string>
+    <string name="flcNotSet">未设置</string>
+    <string name="flcNotConnect">未连接</string>
+    <string name="flcConnected">已连接</string>
+    <string name="flcNotOpen">未开启</string>
+    <string name="flcReturnAltitude">返航高度</string>
+    <string name="flcHighLimit">限高</string>
+    <string name="flcLossAction">失联行为</string>
+    <string name="flcLossActionReturn">返航</string>
+    <string name="flcLossActionLanding">降落</string>
+    <string name="flcLossActionHover">悬停</string>
+    <string name="flcLossActionUnknow">未知</string>
+    <string name="flcDistanceLimit">限远</string>
+    <string name="flcReturnPoint">返航点</string>
+    <string name="flcControlStickMode">摇杆模式</string>
+    <string name="flcControlStickModeJP">日本手</string>
+    <string name="flcControlStickModeUSA">美国手</string>
+    <string name="flcControlStickModeCH">中国手</string>
+    <string name="flcCustomBatteryAlarm">自定义电量告警</string>
+    <string name="flcAvoidanceBehavior">避障行为</string>
+    <string name="flcAvoidanceBehaviorFailure">设置避障行为失败</string>
+    <string name="flcAvoidanceBehaviorBrake">刹停</string>
+    <string name="flcAvoidanceBehaviorAlarm">告警</string>
+    <string name="flcBatteryLow">低电量</string>
+    <string name="flcBatterySevereLow">严重低电量</string>
+    <string name="flcAvoidanceBehaviorClose">关闭</string>
+    <string name="flcAvoidanceHorizontal">水平避障</string>
+    <string name="flcAvoidanceBehaviorUp">上避障</string>
+    <string name="flcAvoidanceBehaviorDown">下避障</string>
+    <string name="flcTureOffLiving">起飞自动直播</string>
+    <string name="flcTureOffRecord">起飞自动录像</string>
+
+    <string name="wpcTitle">航点航线检查</string>
+    <string name="wpcSafeTakeOff">安全起飞高度</string>
+    <string name="wpcRampUpToStart">倾斜爬升至起始点</string>
+    <string name="wpcWaylineSpeed">航线执行速度</string>
+    <string name="wpcWaylineFinishAction">航线完成动作</string>
+    <string name="wpcWaylineFinishActionExit">退出航线模式</string>
+    <string name="wpcWaylineFinishActionReturn">自动返航</string>
+    <string name="wpcWaylineFinishActionLanding">原地降落</string>
+    <string name="wpcWaylineFinishActionReturnStart">返回航线起始点悬停</string>
+
+    <string name="wpcLossAction">航线失联行为</string>
+    <string name="wpcLossActionReturn">自动返航</string>
+    <string name="wpcLossActionLanding">原地降落</string>
+    <string name="wpcLossActionHover">悬停</string>
+    <string name="wpcLossActionKeepExecuting">继续执行</string>
+
+    <string name="wpcWaylineUploadingMsg">航线上传中，请耐心等待...</string>
+    <string name="wpcWaylineStartExecute">开始执行</string>
+    <string name="wpcWaylineUpload">上传航线</string>
+    <string name="wpcWaylineInvalid">无效航线信息</string>
+
+    <string name="wpcUnableTakeoff">无法起飞</string>
+    <string name="wpcUnableTakeoffMsg">当前飞行器无法起飞</string>
+
+<!--    Psdk-->
+    <string name="psdkNameCh4">甲烷柱浓度</string>
+    <string name="psdkLightIntensity">光强</string>
+    <string name="psdkDistance">距离</string>
+    <string name="psdkTemp">温度</string>
+    <string name="psdkScanSetting">设置</string>
+    <string name="psdkSwing">扫摆</string>
+    <string name="psdkScanFrequency">频率</string>
+    <string name="psdkScanAngle">角度</string>
+    <string name="psdkSenSitivity">灵敏度</string>
+
+
+    <string name="ServerTypeHk">香港服务</string>
+    <string name="ServerTypeMain">主服务器</string>
+    <string name="ServerTypeCustom">自定义服务</string>
+
+    <string name="ccConfirmFormatSD">确认格式化</string>
+    <string name="ccConfirmFormatSDContent">确认格式化存储卡吗?</string>
+    <string name="ccFormatSDCard">格式化存储卡</string>
+    <!--    位置-->
+    <string name="positionFpv">FPV</string>
+    <string name="positionLeftMain">左舷(主)</string>
+    <string name="positionUp">上侧</string>
+    <string name="positionRight">右舷</string>
+    <string name="positionUnknow">未知位置</string>
+
+    <!--    甲烷历史数据-->
+    <string name="history_capture_static">静态</string>
+    <string name="history_capture_flight">飞行</string>
+    <string name="history_capture_duration">采集时长</string>
+    <string name="ch4historyTitle">甲烷历史数据</string>
+    <string name="flight_history_data">历史数据</string>
+    <string name="ch4historyInfoTitle">数据详情</string>
+    <string name="ch4historyFlyTime">飞行时间</string>
+    <string name="ch4historyWaypoint">航线</string>
+    <string name="ch4historyHour">时</string>
+    <string name="ch4historyMinute">分</string>
+    <string name="ch4historySecond">秒</string>
+    <string name="ch4historyDataVersion">数据版本</string>
+    <string name="ch4historyRecordNum">记录数量</string>
+    <string name="ch4historyAlarmNum">告警记录</string>
+
+    <string name="ch4historyInfoList">表格</string>
+    <string name="ch4historyInfoChart">图表</string>
+    <string name="ch4historyInfoTime">时间</string>
+    <string name="ch4historyInfoPosition">位置</string>
+
+    <string name="ch4historyInfoRecordNum">记录数量</string>
+    <string name="ch4historyInfoAlarm">告警</string>
+    <string name="ch4historyInfoPhoto">照片</string>
+    <string name="ch4historyInfoExportTitle">导出进度</string>
+    <string name="ch4historyExportSource">原始数据</string>
+    <string name="ch4historyExportSourceCsv">原始数据(csv)</string>
+    <string name="ch4historyExportScanPoint">扫描路径点</string>
+    <string name="ch4historyExportPdf">报告(Excel)</string>
+    <string name="ch4historyExportWord">报告(Word)</string>
+
+
+    <string name="mediaLibAlbum">图库</string>
+    <string name="mediaLibEmpty">没有媒体文件</string>
+    <string name="mediaLibClickRefresh">点击屏幕刷新</string>
+
+    <string name="mapSetShowDataTile">显示数据图块</string>
+    <string name="mapSetShowWayline">显示航线</string>
+    <string name="mapSetShowHeatMap">显示热力图</string>
+    <string name="mapSetTypeVector">标准</string>
+    <string name="mapSetTypeSatellite">卫星</string>
+
+    <string name="waylinePause">航线暂停</string>
+    <string name="waylineStop">停止航线</string>
+    <string name="waylineStoped">航线已停止</string>
+    <string name="waylineStopFailure">航线停止失败</string>
+    <string name="waylineExecuting">航线执行中</string>
+    <string name="waylineErrNoUav">飞行器未连接</string>
+    <string name="wpGroundReview">航线文件验收</string>
+    <string name="wpRelativeToTakeoff">相对起飞点高度</string>
+    <string name="wpPlus2MiniReview">RC Plus 2 可在本机验收文件。该遥控器与 Mini 3 Pro 无法直接配对飞行。</string>
+    <string name="wpReviewFile">查看 KMZ</string>
+    <string name="wpReadingFile">正在读取执行航线…</string>
+    <string name="wpReadFileFailure">无法读取 KMZ 执行航线，请选择含 wpmz/waylines.wpml 的 Pilot 2 导出文件。</string>
+    <string name="wpReviewSummary">文件机型 %1$s · %2$s\n%3$d 条执行航线，%4$d 个航点</string>
+    <string name="wpConnectedAircraft">实连飞行器 %1$s</string>
+    <string name="wpAttachedPayload">挂载设备 %1$s</string>
+    <string name="wpM4dVariantMismatch">航线指定的 M4D / M4TD 子型号与实连主相机不匹配。</string>
+    <string name="wpReviewLeg">执行航线 %1$d · %2$s</string>
+    <string name="wpReviewPoint">航点 %1$d · 纬度 %2$.6f，经度 %3$.6f · %4$.1f 米</string>
+    <string name="wpReviewHash">文件 SHA-256\n%1$s</string>
+    <string name="wpReviewOnly">地面文件验收，全程不发送飞行指令。</string>
+    <string name="wpMiniPreviewOnly">Mini 3 Pro 不支持机载 KMZ 航线，可使用地面文件验收。</string>
+    <string name="wpM4dMismatch">文件指定 Matrice 4D 系列，与当前连接的飞行器不匹配。</string>
+    <string name="wpAircraftUnknown">正在等待飞行器型号。</string>
+    <string name="wpOriginalSettings">执行时使用原始 KMZ 中保存的参数和动作。</string>
+    <string name="waylineRestart">航线重启</string>
+    <string name="waylineRestartFailure">航线重启失败</string>
+    <string name="waylinePauseFailure">航线暂停失败</string>
+
+    <string name="cannotViewHistoryInFlying">请在飞机降落后查看</string>
+
+    <string name="rcRequestPairing">遥控器对频</string>
+    <string name="rcStoPairing">取消对频</string>
+    <string name="rcRequestPairingFailure">遥控器对频失败</string>
+    <string name="rcStoPairingFailure">取消对频失败</string>
+
+    <string name="waylineFormatError">航线格式错误</string>
+    <string name="waylineLibraryUnavailable">当前设备的航线解析组件不可用，导入失败。</string>
+    <string name="loadAvoidanceFailure">获取避障行为失败</string>
+    <string name="returnPointSetSuccess">返航点设置成功</string>
+    <string name="returnPointSetFailure">返航点设置失败</string>
+    <string name="returnPointSetFailureNoRcLocation">设置返航点失败：无法获取遥控器位置</string>
+    <string name="rcModelSetSuccess">摇杆模式设置成功</string>
+    <string name="invalidLimitHeight">无效的限高值</string>
+    <string name="limitHeightSetSuccess">限高设置成功</string>
+    <string name="invalidLimitDistance">无效的限远值</string>
+    <string name="limitDistanceSetSuccess">限远设置成功</string>
+    <string name="invalidReturnHeight">无效的返航高度值</string>
+    <string name="ReturnHeightSetSuccess">返航高度设置成功</string>
+    <string name="LostActionSetSuccess">失联行为设置成功</string>
+    <string name="UploadWaylineFailure">航线上传失败</string>
+
+    <string name="GetWaylineFailure">航线获取失败</string>
+
+    <string name="NotValideProjectVersion">没有待下载的工程版本</string>
+    <string name="pGimbalDown">云台向下</string>
+    <string name="pGimbalYawCenter">云台偏航回中</string>
+    <string name="pGimbalPitchDown">云台俯仰朝下</string>
+    <string name="pPayloadGimbalBackCenter">负载云台回中</string>
+    <string name="pPayloadGimbalDown">负载云台向下</string>
+    <string name="pPayloadGimbalYawCenter">负载云台偏航回中</string>
+    <string name="pPayloadGimbalPitchDown">负载云台俯仰朝下</string>
+
+    <string name="LiveSetSaveFailure">保存直播配置失败</string>
+    <string name="LiveSetSaved">保存直播配置成功</string>
+    <string name="EntryMediaLibFailure">进入媒体管理模块失败</string>
+    <string name="ExitMediaLib">退出媒体管理模块</string>
+    <string name="ExitMediaLibFailure">退出媒体管理模块失败</string>
+    <string name="PullMediaFailure">拉取媒体文件失败</string>
+    <string name="WaylineSaved">保存航线成功</string>
+    <string name="WaylineDeleteFailure">删除航线失败</string>
+
+    <string name="clearAllHistory">确认清除全部历史数据</string>
+    <string name="clearCurrentHistory">清除当前历史数据</string>
+    <string name="waylineCannotExecute">航线无法执行</string>
+
+    <string name="needLogin">请登录设备</string>
+    <string name="mediaUploadFailed">媒体文件上传失败，请稍后重试</string>
+    <string name="mediaUploadFinish">媒体文件上传成功.</string>
+
+
+    <string name="RemindTaskFinish">任务提醒</string>
+    <string name="RemindTaskFinishDesc">您已完成一次飞行任务，可以跳转查看；媒体文件将自动上传</string>
+    <string name="RemindToView">查看</string>
+    <string name="RemindToClose">继续</string>
+
+    <string name="wpImportRoute">航线导入</string>
+    <string name="wpCreateRoute">创建航线</string>
+    <string name="wpPointRoute">航点飞行</string>
+    <string name="wpPointText">航点</string>
+    <string name="wpHeightMode">高度模式</string>
+
+    <string name="wpHeightModeRelative">相对起飞点高度</string>
+    <string name="wpHeightModeRelativeShort">相对起飞点高度</string>
+    <string name="wpHeightModeEgm96">海拔高度(EGM96)</string>
+    <string name="wpHeightModeRelativeDesc">飞行器飞行的高度相对起飞点的高度</string>
+    <string name="wpHeightModeEgm96Desc">飞行器飞行的海拔高度</string>
+    <string name="wpShowWaypointHeight">显示航点高度</string>
+    <string name="wpShowWaypointDistance">显示航点间距离</string>
+    <string name="wpSafeTakeOffHeight">安全起飞高度</string>
+    <string name="wpClimbToStartPoint">倾斜爬升至起飞点</string>
+    <string name="wpSpeed">速度</string>
+
+    <string name="wpWaypointHeadingMode">飞行器偏航角模式</string>
+    <string name="wpWaypointHeadingModeFollow">沿航线方向</string>
+    <string name="wpWaypointHeadingManually">手动控制</string>
+    <string name="wpWaypointHeadingSmooth">自定义</string>
+    <string name="wpWaypointHeadingFixed">锁定当前偏航角</string>
+    <string name="wpGimbalPitchMode">航点间云台俯仰角控制模式</string>
+    <string name="wpGimbalPitchModeManually">手动控制</string>
+    <string name="wpGimbalPitchModeUsePoint">依照每个航点设置</string>
+    <string name="wpWaypointTurnMode">航点类型</string>
+    <string name="wpWaypointTurnModeTurn">协调转弯，不过点，提前转弯</string>
+    <string name="wpWaypointTurnStopModeDiscontinuity">直线飞行，飞行器到点停</string>
+    <string name="wpWaypointTurnModeStopContinuity">曲线飞行，飞行器到点停</string>
+    <string name="wpWaypointTurnModePassContinuity">曲线飞行，飞行器过点不停</string>
+    <string name="wpFinishAction">完成动作</string>
+    <string name="wpFinishActionExist">退出航线模式</string>
+    <string name="wpFinishActionGoHome">自动返航</string>
+    <string name="wpFinishActionLand">原地降落</string>
+    <string name="wpFinishActionHover">返回航线起始点悬停</string>
+    <string name="wpTakeOffSpeed">起飞速度</string>
+    <string name="wpAircraftRotation">飞行器旋转方向</string>
+    <string name="wpAircraftRotationClockwise">顺时针</string>
+    <string name="wpAircraftRotationCounterClockwise">逆时针</string>
+    <string name="wpAircraftRotationAuto">自动</string>
+    <string name="wpGimbalPitchAngle">云台俯仰角</string>
+    <string name="wpWaypointAction">航点动作</string>
+    <string name="wpWaypointActionAdd">添加动作</string>
+    <string name="wpWaypointPosition">经纬度</string>
+    <string name="wpCreate">新建</string>
+    <string name="wpWaylineText">航线</string>
+    <string name="wpWaypointAddSuccess">航线创建成功</string>
+    <string name="wpWaypointEditSuccess">航线更新成功</string>
+    <string name="wpFollowWayline">跟随航线</string>
+    <string name="mapRulerMessage">地图测距中</string>
+    <string name="mapDefaultMessage">地图默认状态</string>
+
+    <string name="payloadIndexNameFpv">FPV</string>
+    <string name="payloadIndexNameLeft">左</string>
+    <string name="payloadIndexNameRight">右</string>
+    <string name="payloadIndexNameUp">上</string>
+    <string name="payloadIndexNameIndex3">位置3</string>
+    <string name="payloadIndexNameUpTypeC">上(C)</string>
+    <string name="payloadIndexNameUpTypeCExtOne">上(C扩展)</string>
+    <string name="payloadIndexNameIndex6">位置6</string>
+    <string name="payloadIndexNameIndex8">位置8</string>
+    <string name="payloadIndexNameIndex9">位置9</string>
+    <string name="payloadIndexNameIndex10">位置10</string>
+    <string name="payloadIndexNameIndex11">位置11</string>
+    <string name="payloadIndexNameIndex12">位置12</string>
+    <string name="payloadIndexNameAggregation">聚合</string>
+    <string name="payloadIndexNameVisionAssist">视觉辅助</string>
+    <string name="payloadIndexNamePort1">端口1</string>
+    <string name="payloadIndexNamePort2">端口2</string>
+    <string name="payloadIndexNamePort3">端口3</string>
+    <string name="payloadIndexNamePort4">端口4</string>
+    <string name="payloadIndexNamePort5">端口5</string>
+    <string name="payloadIndexNamePort6">端口6</string>
+    <string name="payloadIndexNamePort7">端口7</string>
+    <string name="payloadIndexNamePort8">端口8</string>
+    <string name="payloadIndexNameUnknow">未知</string>
+    <string name="floatWindowsMsgIsEmpty">暂无负载消息</string>
+
+    <string name="preview_waiting_for_gimbal">云台画面已暂停，等待图传恢复</string>
+    <string name="preview_no_packets">未收到视频 · 点按重试</string>
+    <string name="preview_check_pilot">未收到 Pilot 图传。请进入 Pilot 飞行界面，再返回此页。</string>
+    <string name="preview_no_frames">已收视频，画面未更新 · 点按重试</string>
+    <string name="flight_inspection">甲烷巡检</string>
+    <string name="flight_live">直播</string>
+    <string name="flight_plot">绘图</string>
+    <string name="flight_chart">实时曲线</string>
+    <string name="flight_magnify">放大</string>
+    <string name="flight_photo">拍照</string>
+    <string name="flight_record">录像</string>
+    <string name="flight_shutter">快门</string>
+    <string name="flight_start_recording">开始录像</string>
+    <string name="flight_stop_recording">停止</string>
+    <string name="flight_media">媒体管理</string>
+    <string name="flight_camera_config">相机设置</string>
+    <string name="flight_to_photo">切换拍照</string>
+    <string name="flight_to_video">切换录像</string>
+    <string name="preparation_title">设备准备</string>
+    <string name="preparation_aircraft">飞行器</string>
+    <string name="preparation_binding">设备绑定</string>
+    <string name="preparation_pairing">对频中</string>
+    <string name="preparation_waiting_pair">待对频</string>
+    <string name="preparation_waiting_connection">待连接</string>
+    <string name="preparation_channel">%1$s 通道</string>
+    <string name="preparation_payload">任务负载</string>
+    <string name="return_to_pilot">返回 Pilot 2</string>
+    <string name="pilot_unavailable">无法打开 DJI Pilot 2</string>
+    <string name="methane_window_settings_title">甲烷窗口显示设置</string>
+    <string name="methane_window_show_settings">在窗口中显示设置参数</string>
+    <string name="flow_rate">排放速率</string>
+    <string name="flow_rate_estimate">估算值</string>
+    <string name="flow_rate_low_wind">低风速 · %1$.2f m/s</string>
+    <string name="flow_rate_waiting">等待采样数据</string>
+    <string name="flow_rate_stale">采样数据已过期</string>
+    <string name="flow_rate_time_invalid">采样时间无效</string>
+    <string name="flow_rate_gps_invalid">无有效定位</string>
+    <string name="flow_rate_concentration_invalid">无有效甲烷浓度</string>
+    <string name="flow_rate_below_threshold">浓度低于 1 ppm·m</string>
+    <string name="flow_rate_ground_speed_invalid">无有效地速</string>
+    <string name="flow_rate_wind_invalid">无有效风速</string>
+    <string name="flow_rate_out_of_range">排放速率超出计算范围</string>
+    <string name="methane_window_settings_visible">设置参数已显示</string>
+    <string name="methane_window_settings_hidden">设置参数已隐藏</string>
+    <string name="back_to_psdk_settings">返回 PSDK 设置</string>
+    <string name="history_methane_metrics">风速 %1$s m/s   ·   风向 %2$s   ·   甲烷排放速率（估算）%3$s g/h</string>
+    <string name="history_wind_calm">无风或未上报</string>
+    <string name="history_wind_n">北</string>
+    <string name="history_wind_ne">东北</string>
+    <string name="history_wind_e">东</string>
+    <string name="history_wind_se">东南</string>
+    <string name="history_wind_s">南</string>
+    <string name="history_wind_sw">西南</string>
+    <string name="history_wind_w">西</string>
+    <string name="history_wind_nw">西北</string>
+    <string name="preview_diagnostics">图传诊断</string>
+    <string name="preview_payload">负载相机</string>
+    <string name="preview_wait_link">等待 Pilot 和飞行器连接</string>
+    <string name="preview_find_source">等待识别负载 · 点按重新检查</string>
+    <string name="preview_enable_pilot">%1$s 暂停 · 恢复并切换 Pilot 主画面</string>
+    <string name="preview_enable_local">%1$s 暂停 · 点按检查视频源</string>
+    <string name="preview_receive_retry">%1$s 未收到视频 · 点按恢复</string>
+    <string name="preview_render_retry">%1$s 已收到视频，画面停滞 · 点按恢复</string>
+    <string name="preview_enhanced">使用新的预览恢复策略</string>
+    <string name="preview_automatic">自动恢复预览</string>
+    <string name="preview_replay">Pilot 视频订阅兼容模式</string>
+    <string name="preview_export">导出诊断</string>
+    <string name="preview_saved">图传诊断已保存</string>
+    <string name="preview_save_failed">图传诊断保存失败</string>
+</resources>

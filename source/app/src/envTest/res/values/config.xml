@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<!--    应用名称-->
+    <string name="file_provider_authority" translatable="false">com.kingfisheruav.uavbase.v3.provider</string>
+    <string name="dji_app_key" translatable="false">REPLACE_ME</string>
+    <string name="amap_key" translatable="false">REPLACE_ME</string>
+    <string name="app_env" translatable="false">test</string>
+    <!--    应用名称-->
+    <string name="app_name_label" translatable="false">CH4 Assistant</string>
+    <string name="plugin_app_title" translatable="false">CH4 Assistant</string>
+
+    <!--    本地环境、测试环境-->
+
+    <!--    本地环境、测试环境-->
+<!--    <string name="service_base_url" translatable="false">https://api2.kingfisheruav.com:9203</string>-->
+<!-- 生产测试环境-->
+    <string name="service_base_url" translatable="false">https://iot.kingfisheruav.com:9203</string>
+    <string name="mqtt_main_base_url" translatable="false">tcp://39.152.222.34:1884</string>
+    <string name="mqtt_main_username" translatable="false">REPLACE_ME</string>
+    <string name="mqtt_main_password" translatable="false">REPLACE_ME</string>
+    <string name="mqtt_hk_base_url" translatable="false">tcp://192.168.180.21:1883</string>
+    <string name="mqtt_hk_username" translatable="false">REPLACE_ME</string>
+    <string name="mqtt_hk_password" translatable="false">REPLACE_ME</string>
+    <!-- 生产环境-->
+<!--        <string name="service_base_url" translatable="false">https://api.kingfisheruav.com:9103</string>-->
+</resources>

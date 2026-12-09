@@ -1,0 +1,67 @@
+plugins {
+    id 'com.android.application'
+}
+
+def aircraftNativeLibs = configurations.create('aircraftNativeLibs')
+def configXml = new XmlSlurper().parse(rootProject.file('app/src/envDebug/res/values/config.xml'))
+def djiKey = configXml.string.find { it.@name.text() == 'dji_app_key' }.text()
+
+android {
+    namespace 'com.kingfisheruav.uavbase'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.kingfisheruav.uavbase.v3'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '2.0.5'
+        manifestPlaceholders = [djiApiKey: djiKey]
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+    }
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            pickFirsts += ['**/libc++_shared.so']
+            keepDebugSymbols += ['**/*.so']
+        }
+    }
+}
+
+// Prefer the C++ runtime shipped with this aircraft SDK, as in the main application.
+def extractLibCxx = tasks.register('extractAircraftLibCxx', Sync) {
+    from({ zipTree(aircraftNativeLibs.singleFile) }) {
+        include 'jni/*/libc++_shared.so'
+        eachFile { it.relativePath = new RelativePath(true, *it.relativePath.segments.drop(1)) }
+        includeEmptyDirs = false
+    }
+    into layout.buildDirectory.dir('generated/aircraft-jni')
+}
+android.sourceSets.main.jniLibs.srcDir(layout.buildDirectory.dir('generated/aircraft-jni'))
+tasks.matching { it.name.startsWith('merge') && it.name.endsWith('JniLibFolders') }.configureEach {
+    dependsOn extractLibCxx
+}
+
+dependencies {
+    add(aircraftNativeLibs.name, "${deps.aircraft}@aar")
+    compileOnly deps.aircraftProvided
+    implementation deps.aircraft
+    runtimeOnly deps.networkImp
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.fragment:fragment:1.6.2'
+    implementation 'androidx.activity:activity:1.8.2'
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.annotation:annotation:1.7.1'
+    implementation 'androidx.lifecycle:lifecycle-process:2.6.2'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.2'
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.0.0'
+    implementation 'androidx.room:room-rxjava3:2.6.1'
+    implementation 'com.google.code.gson:gson:2.10.1'
+    implementation 'com.squareup.wire:wire-runtime:2.2.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'io.reactivex.rxjava2:rxjava:2.2.11'
+    implementation 'io.reactivex.rxjava3:rxandroid:3.0.0'
+    implementation deps.wpmzSdk
+    implementation 'net.zetetic:sqlcipher-android:4.11.0'
+    implementation 'org.aspectj:aspectjrt:1.9.6'
+    implementation 'com.iqiyi.xcrash:xcrash-android-lib:3.1.0'
+}

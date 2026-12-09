@@ -92,13 +92,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -611,7 +610,13 @@ fun FlyPageV2() {
                 val showSecondPreview = secondFpvVisible && (secondComponentIndexType == ComponentIndexType.FPV ||
                         secondComponentIndexType == ComponentIndexType.VISION_ASSIST ||
                         payloadMap[baseInfoVM.possibleIndex(secondComponentIndexType)] != null)
-                var instrumentSize by remember { mutableStateOf(DpSize.Zero) }
+                // Reserve the XML footprint until the Android view reports its measured size.
+                val initialInstrumentSize = DpSize(
+                    dimensionResource(dji.v5.ux.R.dimen.uxsdk_350_dp).coerceAtMost(maxWidth),
+                    (dimensionResource(dji.v5.ux.R.dimen.uxsdk_116_dp) +
+                        dimensionResource(dji.v5.ux.R.dimen.uxsdk_5_dp) * 2).coerceAtMost(maxHeight)
+                )
+                var instrumentSize by remember(initialInstrumentSize, density) { mutableStateOf(initialInstrumentSize) }
                 val previews = FlightPreviewLayout(maxWidth, maxHeight, fullScreenType == 2, showSecondPreview, instrumentSize)
                 val preview = Modifier.align(Alignment.BottomEnd).size(previews.previewWidth, previews.previewHeight)
                     .offset(x = -FlightControlGap, y = -previews.previewBottom)
@@ -826,7 +831,7 @@ fun FlyPageV2() {
                 if (lazyLoadTimeKeys.contains(1500)) {
                     mapBox(if (fullScreenType == 2) Modifier.fillMaxSize().zIndex(1f) else preview,
                         leftToolsTop, previews.controlsBottomInset, psdkButton)
-                    flyComponent(leftToolsTop, previews.controlsBottomInset, instrumentSize.height,
+                    flyComponent(leftToolsTop, previews,
                         Modifier.onSizeChanged { size ->
                             instrumentSize = with(density) { DpSize(size.width.toDp(), size.height.toDp()) }
                         }, psdkButton)
@@ -1104,7 +1109,7 @@ private fun setTransformMatrix(primaryVideoView: TextureView, width: Int, height
 
 //
 @Composable
-private fun flyComponent(leftToolsTop: Dp, previewBottomInset: Dp, instrumentHeight: Dp, instrumentModifier: Modifier, psdkButton: @Composable () -> Unit) {
+private fun flyComponent(leftToolsTop: Dp, previews: FlightPreviewLayout, instrumentModifier: Modifier, psdkButton: @Composable () -> Unit) {
 
     val flyVm = FlyVmLocal.current
 
@@ -1363,7 +1368,7 @@ private fun flyComponent(leftToolsTop: Dp, previewBottomInset: Dp, instrumentHei
             Column(
                 modifier = Modifier
                     .width(34.dp)
-                    .padding(start = 2.dp, top = leftToolsTop, bottom = instrumentHeight)
+                    .padding(start = 2.dp, top = leftToolsTop, bottom = previews.instrumentHeight)
                     .verticalScroll(rememberScrollState())
                     .align(Alignment.TopStart)
                     .zIndex(1.2f)
@@ -1652,14 +1657,8 @@ private fun flyComponent(leftToolsTop: Dp, previewBottomInset: Dp, instrumentHei
 
         }
 
-        val speedLabelInset = if (supportsLensControls) dimensionResource(dji.v5.ux.R.dimen.uxsdk_hsi_speed_label_inset) else 0.dp
         AndroidView(
-            modifier = instrumentModifier.align(Alignment.BottomStart).zIndex(2f).layout { measurable, constraints ->
-                val instrument = measurable.measure(constraints)
-                // Reserve only the visible width so the previews use the same edge as the readouts.
-                val inset = speedLabelInset.roundToPx().coerceAtMost(instrument.width - constraints.minWidth)
-                layout(instrument.width - inset, instrument.height) { instrument.placeRelative(-inset, 0) }
-            },
+            modifier = instrumentModifier.align(Alignment.BottomCenter).zIndex(2f),
             factory = { context ->
                 HorizontalSituationIndicatorWidget(context).apply {
                     layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
@@ -1668,9 +1667,12 @@ private fun flyComponent(leftToolsTop: Dp, previewBottomInset: Dp, instrumentHei
             update = { it.setSimpleModeEnable(supportsLensControls) }
         )
 
+        val density = LocalDensity.current
+        var controlsWidth by remember(primaryComponentIndexType, supportsLensControls, density) { mutableStateOf(Dp.Infinity) }
         Row(
             Modifier.align(Alignment.TopEnd).zIndex(2f)
-                .padding(top = FlightControlGap, end = FlightControlGap, bottom = previewBottomInset)
+                .onSizeChanged { controlsWidth = with(density) { it.width.toDp() } }
+                .padding(top = FlightControlGap, end = FlightControlGap, bottom = previews.cameraControlsBottomInset(controlsWidth))
         ) {
             if (supportsLensControls) {
                 focalZoomWidget?.let { widget ->

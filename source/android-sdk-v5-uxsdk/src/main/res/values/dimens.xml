@@ -787,8 +787,6 @@
     <dimen name="uxsdk_dialog_title_margin_top">24dp</dimen>
     <dimen name="uxsdk_dialog_content_margin_top">16dp</dimen>
     <dimen name="uxsdk_dialog_divide_line_margin_top">24dp</dimen>
-    <!-- The SPD label starts 14dp inside the 80dp live-view speed gauge. -->
-    <dimen name="uxsdk_hsi_speed_label_inset">14dp</dimen>
     <dimen name="uxsdk_dialog_btn_height">44dp</dimen>
     <dimen name="uxsdk_dialog_margin_left">24dp</dimen>
     <dimen name="uxsdk_dialog_btn_margin_top">12dp</dimen>

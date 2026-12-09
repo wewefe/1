@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 internal val FlightControlGap = 6.dp
 internal val FlightActionHeight = 40.dp
 
-/** Keep the bottom-right previews clear of the bottom-left DJI instrument in camera mode. */
+/** Keep the bottom-right previews clear of the bottom-center DJI instrument in camera mode. */
 internal class FlightPreviewLayout(width: Dp, height: Dp, mapIsPrimary: Boolean, hasSecondCamera: Boolean, instrument: DpSize) {
     private val count = if (hasSecondCamera) 2 else 1
     private val mapOnly = !mapIsPrimary && !hasSecondCamera
@@ -35,8 +35,9 @@ internal class FlightPreviewLayout(width: Dp, height: Dp, mapIsPrimary: Boolean,
 
     private val preferredWidth = if (mapOnly) minOf(224.dp, widthPerPreview)
         else minOf(206.dp, widthPerPreview, height * 0.22f * (154f / 92f))
-    private val instrumentHeight = if (mapIsPrimary) 0.dp else instrument.height
-    private val besideInstrument = (width - instrument.width - FlightControlGap) / count - FlightControlGap
+    val instrumentHeight = if (mapIsPrimary) 0.dp else instrument.height
+    private val spaceAtEnd = (width - instrument.width) / 2
+    private val besideInstrument = (spaceAtEnd - FlightControlGap) / count - FlightControlGap
     private val stackAbove = !mapIsPrimary && besideInstrument < minOf(FlightActionHeight, preferredWidth)
     val previewBottom = FlightControlGap + if (stackAbove) instrumentHeight else 0.dp
     val previewWidth = if (mapIsPrimary || stackAbove) preferredWidth else minOf(preferredWidth, besideInstrument)
@@ -45,6 +46,10 @@ internal class FlightPreviewLayout(width: Dp, height: Dp, mapIsPrimary: Boolean,
     val controlsBottomInset = previewBottom + previewHeight + FlightControlGap
     val panelsBottomInset = if (mapIsPrimary) controlsBottomInset
         else maxOf(instrumentHeight, previewBottom + previewHeight)
+
+    fun cameraControlsBottomInset(controlsWidth: Dp): Dp =
+        if (controlsWidth + FlightControlGap <= spaceAtEnd) controlsBottomInset
+        else maxOf(controlsBottomInset, instrumentHeight + FlightControlGap)
 }
 
 internal enum class MethanePanel { Readings, Chart, FlowRate }

@@ -5,11 +5,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.test.core.app.ActivityScenario
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.kingfisheruav.uavbase.MainActivity
 import com.kingfisheruav.uavbase.R
 import com.kingfisheruav.uavbase.db.entity.LocalMetharenHistoryDO
 import com.kingfisheruav.uavbase.page.ch4HistoryListItem
@@ -25,7 +25,7 @@ class MethaneHistoryListItemTest {
             R.string.history_capture_duration, R.string.ch4historyFlyTime).map { context.getString(it) }
         val history = LocalMetharenHistoryDO(createTime = Date(0), updateTime = Date(120000),
             totalNum = 121, alarmNum = 2, versionKey = "2026120447590022")
-        ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 activity.setContent {
                     Column(Modifier.width(320.dp)) {

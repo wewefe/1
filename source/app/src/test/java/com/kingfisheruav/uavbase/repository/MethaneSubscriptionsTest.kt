@@ -117,4 +117,37 @@ class MethaneSubscriptionsTest {
         val unequal = """{"base":"v1,8","ch4":[0.0,1.0],"cd":[7]}"""
         assertNull(Ch4PayloadJsonDTO.parseFromJson(unequal, allowSingleChannel = true))
     }
+
+    @Test fun silentManagerCanUseLiveKeyWithoutMixingOrReplayingPackets() = runTest {
+        val manager = mockk<IPayloadManager>(relaxed = true)
+        val data = mutableListOf<PayloadDataListener>()
+        every { manager.addPayloadDataListener(capture(data)) } just Runs
+        val received = mutableListOf<Byte>()
+        val subscriptions = MethaneSubscriptions(this, StandardTestDispatcher(testScheduler), 1,
+            { true }, { _, _, _ -> }, { _, bytes -> received.add(bytes.single()) },
+            { mapOf(1 to manager) }, { testScheduler.currentTime })
+        subscriptions.discover()
+        val keys = mutableListOf<PayloadDataListener>()
+        var cancelled = 0
+        fun attach() = subscriptions.observeSilentPorts(1, { _, key -> keys.add(key) }, { cancelled++ })
+        attach()
+        attach()
+        keys.single().onDataFromPayloadUpdate(byteArrayOf(1))
+        data.single().onDataFromPayloadUpdate(byteArrayOf(1))
+        runCurrent()
+        assertEquals(listOf(1.toByte()), received)
+        subscriptions.rebind(subscriptions[1]!!, legacy = false)
+        attach()
+        assertEquals(1, cancelled)
+        keys.first().onDataFromPayloadUpdate(byteArrayOf(9))
+        data.last().onDataFromPayloadUpdate(byteArrayOf(2))
+        keys.last().onDataFromPayloadUpdate(byteArrayOf(2))
+        runCurrent()
+        assertEquals(listOf(1.toByte(), 2.toByte()), received)
+        subscriptions.close()
+        keys.last().onDataFromPayloadUpdate(byteArrayOf(3))
+        runCurrent()
+        assertEquals(2, received.size)
+        assertEquals(2, cancelled)
+    }
 }

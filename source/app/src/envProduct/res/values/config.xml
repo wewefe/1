@@ -2,7 +2,7 @@
 <resources>
 <!--    应用名称-->
     <string name="file_provider_authority" translatable="false">com.kingfisheruav.uavbase.v3.provider</string>
-    <string name="dji_app_key" translatable="false">REPLACE_ME</string>
+    <string name="dji_app_key" translatable="false">00ac1f6472376ab789a9ade9</string>
     <string name="amap_key" translatable="false">REPLACE_ME</string>
     <string name="app_env" translatable="false">release</string>
     <!--    应用名称-->

@@ -60,6 +60,7 @@ import dji.v5.common.error.IDJIError
 import dji.v5.manager.KeyManager
 import dji.v5.manager.aircraft.payload.PayloadCenter
 import dji.v5.manager.aircraft.payload.PayloadIndexType
+import dji.v5.manager.aircraft.payload.listener.PayloadDataListener
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -1095,6 +1096,11 @@ class PayloadRepository @Inject constructor(
                     }
                     val index = candidateIndex()
                     val port = owned[index]
+                    if (enabled && now - start >= 3_000L && port?.hasDataThisBinding != true) {
+                        owned.observeSilentPorts(index, { binding, listener ->
+                            listenToPayloadKeys(owned, binding, listener, runtime)
+                        }, { binding -> KeyManager.getInstance().cancelListen(binding) })
+                    }
                     selectDisplayPort(session, index)
                     val health = when {
                         index == null -> waitingHealth()
@@ -1134,6 +1140,37 @@ class PayloadRepository @Inject constructor(
                 displayManager = null
                 resetLiveDisplay(session, waitingHealth())
             }
+        }
+    }
+
+    private fun listenToPayloadKeys(
+        owned: MethaneSubscriptions<PayloadIndexType>, binding: MethaneSubscriptions.Port<PayloadIndexType>,
+        listener: PayloadDataListener, runtime: CoroutineScope
+    ) {
+        val index = ComponentIndexType.find(binding.index.value())
+        if (index == ComponentIndexType.UNKNOWN) return
+        val keys = KeyManager.getInstance()
+        // A data key subscription must only deliver new bytes. The model key can replay its current value.
+        keys.listen(KeyTools.createKey(PayloadKey.KeyDataFromPayload, index), binding) { _, bytes ->
+            if (bytes != null) listener.onDataFromPayloadUpdate(bytes)
+        }
+        try {
+            keys.listen(KeyTools.createKey(PayloadKey.KeyPayloadProductName, index), binding, true) { _, name ->
+                if (name.isNullOrBlank() || name.equals(CameraType.PAYLOAD.name, ignoreCase = true)) return@listen
+                runtime.launch(receiveDispatcher) {
+                    if (eligibleSession() != owned.session || subscriptions !== owned ||
+                        owned[binding.index] !== binding || binding.reportedName == name) return@launch
+                    binding.reportedName = name
+                    if (_ch4ComponentIndex.value == index && _payloadMap.value[index]?.productName != name) {
+                        defineTmpPayloadName(index, name)
+                        updatePayload(index, initialize = false) { it.copy(productName = name) }
+                    }
+                    LogUtil.recordLog("payload_key_model session=${owned.session} port=${binding.index} model=$name")
+                }
+            }
+        } catch (e: Exception) {
+            // The raw data subscription is still usable on devices without the name key.
+            AppLog.w(TAG, "payload name key unavailable port=${binding.index}: ${e.message}")
         }
     }
 
@@ -1213,8 +1250,10 @@ class PayloadRepository @Inject constructor(
                     port.reception.invalidIdentity++
                     return@append
                 }
-                val name = redefineCh4PayloadName(CameraType.PAYLOAD.name)
-                checkCh4Payload(index, name)
+                val inferredName = redefineCh4PayloadName(CameraType.PAYLOAD.name)
+                checkCh4Payload(index, inferredName)
+                val name = port.reportedName ?: inferredName
+                defineTmpPayloadName(index, name)
                 if (index !in _payloadMap.value) {
                     putPayload(PayloadDTO(isConnected = true, isReady = true, componentIndexType = index,
                         payloadIndexType = port.index, productName = name, payloadIndexName = componentTransName(index)))

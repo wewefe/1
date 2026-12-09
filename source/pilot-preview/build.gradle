@@ -18,6 +18,12 @@ android {
         manifestPlaceholders = [djiApiKey: djiKey]
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
     }
+    buildTypes {
+        methaneProbe {
+            initWith debug
+            matchingFallbacks = ['debug']
+        }
+    }
     packaging {
         jniLibs {
             useLegacyPackaging = true

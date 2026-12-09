@@ -29,6 +29,12 @@ internal class MethaneSubscriptions<Index : Any>(
         var previousBytes: ByteArray? = null
         var previousAt = 0L
         var online = false
+        var reportedName: String? = null
+        internal var keyListener: PayloadDataListener? = null
+        internal var cancelKeys: (() -> Unit)? = null
+        internal var receivingFromKey = false
+        var hasDataThisBinding = false
+            internal set
     }
 
     private val ports = mutableMapOf<Index, Port<Index>>()
@@ -36,6 +42,25 @@ internal class MethaneSubscriptions<Index : Any>(
     private data class FailedBind(val manager: IPayloadManager, val count: Int, val reception: MethaneReception, val online: Boolean)
     private val failedBinds = mutableMapOf<Index, FailedBind>()
     operator fun get(index: Index?) = ports[index]
+
+    /** One attempt per binding. An unknown payload can identify itself with a valid protocol frame. */
+    fun observeSilentPorts(index: Index?, attach: (Port<Index>, PayloadDataListener) -> Unit,
+                           cancel: (Port<Index>) -> Unit) {
+        for (port in ports.values) {
+            if (index != null && index != port.index) continue
+            if (port.hasDataThisBinding || port.cancelKeys != null) continue
+            val listener = newDataListener(port, fromKey = true)
+            port.keyListener = listener
+            port.cancelKeys = { cancel(port) }
+            try {
+                attach(port, listener)
+            } catch (e: Exception) {
+                port.keyListener = null
+                runCatching { cancel(port) }
+                AppLog.w(TAG, "payload key subscription failed port=${port.index}: ${e.message}")
+            }
+        }
+    }
 
     fun forget(index: Index) {
         failedBinds.remove(index)
@@ -118,16 +143,24 @@ internal class MethaneSubscriptions<Index : Any>(
         LogUtil.recordLog("methane_bind_failed session=$session port=$index type=${error.javaClass.simpleName}")
     }
 
-    private fun newDataListener(port: Port<Index>): PayloadDataListener {
+    private fun newDataListener(port: Port<Index>, fromKey: Boolean = false): PayloadDataListener {
         val index = port.index
         lateinit var listener: PayloadDataListener
         listener = PayloadDataListener { bytes ->
+            if (bytes.isEmpty()) return@PayloadDataListener
             val data = bytes.copyOf()
             scope.launch(dispatcher) {
-                if (!isCurrent() || ports[index] !== port || port.dataListener !== listener) return@launch
+                if (!isCurrent() || ports[index] !== port) return@launch
+                // The first live source owns the byte stream. Never interleave fragments
+                // from the manager and the direct key, even when both forward the same packet.
+                if (fromKey) {
+                    if (port.keyListener !== listener || (!port.receivingFromKey && port.hasDataThisBinding)) return@launch
+                    port.receivingFromKey = true
+                } else if (port.dataListener !== listener || port.receivingFromKey) return@launch
+                port.hasDataThisBinding = true
                 val now = elapsed()
                 if (port.reception.rawCount == 0L) {
-                    LogUtil.recordLog("payload_first_bytes session=$session port=$index elapsed=${now-port.reception.startedAt}")
+                    LogUtil.recordLog("payload_first_bytes session=$session port=$index elapsed=${now-port.reception.startedAt} source=${if (fromKey) "key" else "manager"}")
                 }
                 port.reception.raw(now, data.size)
                 if (now - port.previousAt < 50 && port.previousBytes?.contentEquals(data) == true) return@launch
@@ -141,6 +174,8 @@ internal class MethaneSubscriptions<Index : Any>(
 
     private fun detach(index: Index) {
         val port = ports.remove(index) ?: return
+        runCatching { port.cancelKeys?.invoke() }
+            .onFailure { AppLog.w(TAG, "remove payload keys $index: ${it.message}") }
         runCatching { port.manager.removePayloadBasicInfoListener(port.infoListener) }
             .onFailure { AppLog.w(TAG, "remove basic info listener $index: ${it.message}") }
         runCatching { port.manager.removePayloadDataListener(port.dataListener) }

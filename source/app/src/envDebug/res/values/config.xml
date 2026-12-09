@@ -2,7 +2,7 @@
 <resources>
 <!--    应用名称-->
     <string name="file_provider_authority" translatable="false">com.kingfisheruav.uavbase.v3.provider</string>
-    <string name="dji_app_key" translatable="false">REPLACE_ME</string>
+    <string name="dji_app_key" translatable="false">00ac1f6472376ab789a9ade9</string>
     <string name="amap_key" translatable="false">REPLACE_ME</string>
     <string name="app_name_label" translatable="false">CH4 Cloud Test</string>
     <string name="plugin_app_title" translatable="false">UAVBase</string>

@@ -64,6 +64,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -133,14 +134,16 @@ internal fun ch4ChartBox(dragHandle: Modifier) {
             xAxis.isEnabled = false
 
             axisRight.isEnabled = false
-            axisLeft.textColor = android.graphics.Color.WHITE
+            axisLeft.textColor = MethanePanelSecondary.toArgb()
+            axisLeft.gridColor = MethanePanelOutline.copy(alpha = 0.32f).toArgb()
+            axisLeft.axisLineColor = MethanePanelOutline.toArgb()
             axisLeft.axisMinimum = 0f
 
             val lineDataList = mutableListOf<ILineDataSet>()
             lineChartKey.forEach {
                 if (it == "ch4") {
                     lineDataList.add(LineDataSet(lineChartDataCh4, context.getString(R.string.charCh4)).apply{
-                        color = android.graphics.Color.parseColor("#f46d53")
+                        color = MethaneConcentrationColor.toArgb()
                         valueTextSize = 0f
                         circleRadius = 1f
                         setCircleColor(android.graphics.Color.parseColor("#66ffffff"))
@@ -149,7 +152,7 @@ internal fun ch4ChartBox(dragHandle: Modifier) {
                     })
                 } else if (it == "cd") {
                     lineDataList.add( LineDataSet(lineChartDataCd, context.getString(R.string.charCd)).apply{
-                        color = android.graphics.Color.parseColor("#62d9ab")
+                        color = MethaneLightColor.toArgb()
                         valueTextSize = 0f
                         circleRadius = 1f
                         setCircleColor(android.graphics.Color.parseColor("#66ffffff"))
@@ -173,7 +176,7 @@ internal fun ch4ChartBox(dragHandle: Modifier) {
                         lineChartKey.forEach {
                             if (it == "ch4") {
                                 lineDataList.add(LineDataSet(lineChartDataCh4, context.getString(R.string.charCh4)).apply{
-                                    color = android.graphics.Color.parseColor("#f46d53")
+                                    color = MethaneConcentrationColor.toArgb()
                                     valueTextSize = 0f
                                     circleRadius = 1f
                                     setCircleColor(android.graphics.Color.parseColor("#66ffffff"))
@@ -182,7 +185,7 @@ internal fun ch4ChartBox(dragHandle: Modifier) {
                                 })
                             } else if (it == "cd") {
                                 lineDataList.add( LineDataSet(lineChartDataCd, context.getString(R.string.charCd)).apply{
-                                    color = android.graphics.Color.parseColor("#62d9ab")
+                                    color = MethaneLightColor.toArgb()
                                     valueTextSize = 0f
                                     circleRadius = 1f
                                     setCircleColor(android.graphics.Color.parseColor("#66ffffff"))
@@ -230,7 +233,8 @@ internal fun ch4ChartBox(dragHandle: Modifier) {
                             lineChartKey.add("ch4")
                         }
                     }) {
-                        Box(modifier = Modifier.size(10.dp).background(if(!lineChartKey.contains("ch4")) Color(0x33f46d53) else Color(0xfff46d53))) {
+                        Box(modifier = Modifier.size(10.dp).background(MethaneConcentrationColor.copy(
+                            alpha = if ("ch4" in lineChartKey) 1f else 0.2f))) {
 
                         }
                         Text(context.getString(R.string.charCh4), color = if(!lineChartKey.contains("ch4")) Color.White.copy(0.3f) else Color.White, fontSize = 12.sp)
@@ -243,7 +247,8 @@ internal fun ch4ChartBox(dragHandle: Modifier) {
                             lineChartKey.add("cd")
                         }
                     }){
-                        Box(modifier = Modifier.size(10.dp).background(if(!lineChartKey.contains("cd")) Color(0x3362d9ab) else Color(0xff62d9ab))) {
+                        Box(modifier = Modifier.size(10.dp).background(MethaneLightColor.copy(
+                            alpha = if ("cd" in lineChartKey) 1f else 0.2f))) {
                         }
                         Text(context.getString(R.string.charCd), color = if(!lineChartKey.contains("cd")) Color.White.copy(0.3f) else Color.White, fontSize = 12.sp)
                     }
@@ -259,7 +264,7 @@ internal fun ch4ChartBox(dragHandle: Modifier) {
             lineChartKey.forEach {
                 if (it == "ch4") {
                     lineDataList.add(LineDataSet(lineChartDataCh4, context.getString(R.string.charCh4)).apply{
-                        color = android.graphics.Color.parseColor("#f46d53")
+                        color = MethaneConcentrationColor.toArgb()
                         valueTextSize = 0f
                         circleRadius = 1f
                         setCircleColor(android.graphics.Color.parseColor("#66ffffff"))
@@ -268,7 +273,7 @@ internal fun ch4ChartBox(dragHandle: Modifier) {
                     })
                 } else if (it == "cd") {
                     lineDataList.add( LineDataSet(lineChartDataCd, context.getString(R.string.charCd)).apply{
-                        color = android.graphics.Color.parseColor("#62d9ab")
+                        color = MethaneLightColor.toArgb()
                         valueTextSize = 0f
                         circleRadius = 1f
                         setCircleColor(android.graphics.Color.parseColor("#66ffffff"))

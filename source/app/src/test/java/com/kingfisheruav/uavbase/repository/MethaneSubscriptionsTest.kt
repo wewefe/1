@@ -131,6 +131,17 @@ class MethaneSubscriptionsTest {
         subscriptions.close()
     }
 
+    @Test fun missingScanReadbackStaysUnknownWithoutChangingTheSerializedPacketDefault() {
+        val missing = requireNotNull(Ch4PayloadJsonDTO.parseFromJson("""{"base":"v1,7","ch4":[0],"cd":[0]}"""))
+        assertNull(missing.copy().reportedScan)
+        assertEquals(0, missing.sw)
+        assertFalse(missing.formatToJson().contains("reportedScan"))
+        for (state in listOf(0, 1, 3)) {
+            val sample = Ch4PayloadJsonDTO.parseFromJson("""{"base":"v1,7","ch4":[0],"cd":[0],"sw":$state}""")
+            assertEquals(state.takeIf { it in 0..1 }, requireNotNull(sample).copy().reportedScan)
+        }
+    }
+
     @Test fun displayAcceptsSingleChannelWhileHistoryRequiresPairs() {
         every { AppLog.d(any(), any()) } just Runs
         val partial = """{"base":"v1,7","ch4":[0.0],"cd":[]}"""

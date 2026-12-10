@@ -24,6 +24,16 @@ class PayloadWindowTextTest {
         }
     }
 
+    @Test fun oldAndNewHintsKeepScanFieldsTogetherAndPreserveMissingValues() {
+        val old = "设置：转动角度=90°，旋转速度=中速,扫摆=N\n灵敏度=高，err=2"
+        val expected = PayloadWindowText.Parameters(0, "90°", "中速", 0)
+        assertEquals(expected, PayloadWindowText.parametersFromHint(old))
+        assertEquals(expected, PayloadWindowText.parametersFromHint("Angle=90°,speed=中速;Ring scan=Off;Sensitivity=High"))
+        assertEquals(PayloadWindowText.Parameters(null, null, null, null),
+            PayloadWindowText.parametersFromHint("光强=6677, 扫摆=—, 灵敏度=未知"))
+        assertEquals("err=2", PayloadWindowText.fromPayloadHint(old).display(false))
+    }
+
     @Test fun ordinaryDeviceHintsStayVisible() {
         val hint = "Waiting for settings from the payload\nerr=5"
         assertEquals(hint, PayloadWindowText.fromPayloadHint(hint).display(false))

@@ -598,6 +598,15 @@
     <string name="pilot_unavailable">无法打开 DJI Pilot 2</string>
     <string name="methane_window_settings_title">甲烷窗口显示设置</string>
     <string name="methane_window_show_settings">在窗口中显示设置参数</string>
+    <string name="window_show_rate">显示排放速率</string>
+    <string name="window_show_scan">显示环形扫描</string>
+    <string name="window_scan_hint">包含角度、速度</string>
+    <string name="window_show_sensitivity">显示灵敏度</string>
+    <string name="window_ring_scan">环形扫描</string>
+    <string name="window_scan_on">已开启</string>
+    <string name="window_scan_off">已关闭</string>
+    <string name="window_sensitivity_high">高</string>
+    <string name="window_sensitivity_normal">常规</string>
     <string name="flow_rate">排放速率</string>
     <string name="flow_rate_estimate">估算值</string>
     <string name="flow_rate_low_wind">低风速 · %1$.2f m/s</string>

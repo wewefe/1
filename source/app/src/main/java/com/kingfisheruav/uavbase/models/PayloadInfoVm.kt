@@ -111,6 +111,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
@@ -587,7 +588,33 @@ class PayloadInfoVm @Inject constructor(
         SharedPreferencesManager.getBooleanData(ConstantUtil.SHOW_FLOW_RATE, false)
     )
     val showFlowRate: StateFlow<Boolean> = _showFlowRate
-    internal val methaneFlowRate = payloadRepository.ch4PayloadRecord.liveFlowRates()
+    internal fun windowFlowRate(generation: Long) = payloadRepository.windowRateSample
+        .map { (source, record) -> record.takeIf { source == generation } }.liveFlowRates()
+
+    private fun initialWindowOption(key: String): Boolean {
+        if (!SharedPreferencesManager.contains(key)) {
+            SharedPreferencesManager.setBooleanData(key, _showMethaneWindowSettings.value)
+        }
+        return SharedPreferencesManager.getBooleanData(key, false)
+    }
+    private val _showWindowScan = MutableStateFlow(initialWindowOption(ConstantUtil.SHOW_METHANE_WINDOW_SCAN))
+    val showWindowScan: StateFlow<Boolean> = _showWindowScan
+    private val _showWindowSensitivity = MutableStateFlow(initialWindowOption(ConstantUtil.SHOW_METHANE_WINDOW_SENSITIVITY))
+    val showWindowSensitivity: StateFlow<Boolean> = _showWindowSensitivity
+
+    fun setShowWindowScan(enabled: Boolean) {
+        SharedPreferencesManager.setBooleanData(ConstantUtil.SHOW_METHANE_WINDOW_SCAN, enabled)
+        _showWindowScan.value = enabled
+    }
+
+    fun setShowWindowSensitivity(enabled: Boolean) {
+        SharedPreferencesManager.setBooleanData(ConstantUtil.SHOW_METHANE_WINDOW_SENSITIVITY, enabled)
+        _showWindowSensitivity.value = enabled
+    }
+
+    internal val windowParameters = payloadWidgetRepository.windowParameters
+    internal val windowConnection = payloadRepository.alarmSnapshotInitialization.connection
+    internal val windowWidgets = payloadWidgetRepository.payloadWidgetDataMap
 
     fun setShowFlowRate(enabled: Boolean) {
         SharedPreferencesManager.setBooleanData(ConstantUtil.SHOW_FLOW_RATE, enabled)
@@ -881,16 +908,17 @@ class PayloadInfoVm @Inject constructor(
         record: Ch4PayloadJsonDTO?,
         methane: Number? = record?.cleanCh4?.maxOrNull(),
         light: Number? = record?.cleanCd?.maxOrNull()
-    ): PayloadWindowText {
+    ) = PayloadWindowText.fromReadings(methaneReadingText(record, methane, light), formatCh4WindowSettings(record))
+
+    internal fun methaneReadingText(record: Ch4PayloadJsonDTO?, methane: Number?, light: Number?): String {
         val concentration = methane?.let { "$it ppm.m" } ?: "—"
         val distance = record?.dc?.let { "${it / 10.0}m" } ?: "—"
         val temperature = record?.temp?.let { "${it}℃" } ?: "—"
-        val readings = buildString {
+        return buildString {
             appendLine("${appContext.getString(R.string.psdkNameCh4)}=$concentration, ${appContext.getString(R.string.psdkLightIntensity)}=${light ?: "—"}")
             append("${appContext.getString(R.string.psdkDistance)}=$distance, ${appContext.getString(R.string.psdkTemp)}=$temperature")
             record?.err?.takeIf { it != 0 }?.let { append("\nerr=$it") }
         }
-        return PayloadWindowText.fromReadings(readings, formatCh4WindowSettings(record))
     }
 
     private fun formatCh4WindowSettings(record: Ch4PayloadJsonDTO?): String = buildString {

@@ -685,6 +685,12 @@ fun FlyPageV2() {
                 }
 
                 if (showSecondPreview) {
+                    val sourceLabel = when (secondComponentIndexType) {
+                        ComponentIndexType.FPV -> null
+                        ComponentIndexType.VISION_ASSIST -> "辅助影像"
+                        else -> (payloadMap[baseInfoVM.possibleIndex(secondComponentIndexType)]?.productName ?: "PAYLOAD")
+                            .takeUnless { it.equals("BL-CH4 400", ignoreCase = true) }
+                    }
                     val modifierSecond = Modifier.offset(x = -(previews.previewWidth + FlightControlGap)).then(preview)
                     val secondvViewZoomV = (secondViewZoom ?: 1)
                     Box(
@@ -803,7 +809,8 @@ fun FlyPageV2() {
                                 // 左侧切换视频流按钮
                                 if (lifecycleStatus && !showStreamSwitch) secondComponentIndexType?.let {
                                     PreviewFaultMessage(flyVm, it, Modifier.align(Alignment.Center))
-                                    ManagedPreviewOverlay(flyVm, it, null, primarySlot = false) { previewDetails = true }
+                                    ManagedPreviewOverlay(flyVm, it, null, primarySlot = false,
+                                        showSourceLabel = sourceLabel != null) { previewDetails = true }
                                 }
                                 if (validStream != null && validStream!!.size > 2) {
                                     Icon(painterResource(R.drawable.ic_fpv_sec_liveview_switch_16), contentDescription = "切换视频源",
@@ -816,15 +823,11 @@ fun FlyPageV2() {
 
                                 }
 
-                                // 显示负载名称字符串
-                                Text(tranctPsdkName(when (secondComponentIndexType) {
-                                    ComponentIndexType.FPV -> "FPV"
-                                    ComponentIndexType.VISION_ASSIST -> "辅助影像"
-                                    else -> payloadMap[baseInfoVM.possibleIndex(secondComponentIndexType)]?.productName ?: "PAYLOAD"
-                                }),
-                                    color =
-                                        Color.White, modifier = Modifier.align(
-                                        Alignment.TopEnd).padding(end = 2.dp), fontSize = 12.sp, lineHeight = 14.sp)
+                                if (sourceLabel != null) {
+                                    Text(tranctPsdkName(sourceLabel), color = Color.White,
+                                        modifier = Modifier.align(Alignment.TopEnd).padding(end = 2.dp),
+                                        fontSize = 12.sp, lineHeight = 14.sp)
+                                }
                             }
                     }
                 }
@@ -843,7 +846,7 @@ fun FlyPageV2() {
                         listModifier = Modifier.widthIn(max = maxListWidth).heightIn(max = maxListHeight)
                             .onSizeChanged { actionListHeight = with(density) { it.height.toDp() } },
                         scrollState = actionScroll,
-                        bottomInset = previews.panelsBottomInset
+                        previews = previews
                     )
                     if (!remindTaskVersion.isNullOrBlank()) RemindTaskVersionWidget(remindTaskVersion!!)
                 }

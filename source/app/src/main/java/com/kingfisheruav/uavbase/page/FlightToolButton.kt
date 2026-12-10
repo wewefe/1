@@ -48,8 +48,9 @@ internal fun FlightToolButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val highlighted = pressed || active
     val contentColor = when {
-        pressed || active -> FlightOrange
+        highlighted -> FlightOrange
         enabled -> Color.White
         else -> Color.LightGray
     }
@@ -61,7 +62,7 @@ internal fun FlightToolButton(
         verticalArrangement = Arrangement.Center
     ) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(if (originalIconColors) 27.dp else 21.dp),
-            tint = if (originalIconColors && !pressed && !active) Color.Unspecified else contentColor)
+            tint = if (originalIconColors && !highlighted) Color.Unspecified else contentColor)
         Text(label, color = contentColor,
             fontSize = 10.sp, lineHeight = 11.sp, maxLines = 2, textAlign = TextAlign.Center)
     }

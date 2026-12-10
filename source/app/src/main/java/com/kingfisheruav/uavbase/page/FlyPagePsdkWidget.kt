@@ -41,6 +41,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import com.kingfisheruav.uavbase.models.MethaneFlowRate
+import com.kingfisheruav.uavbase.repository.MethaneHealth
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -153,7 +156,10 @@ internal fun PsdkButton() {
 //    }
 
     LaunchedEffect(ch4Payload) {
-        payloadVm.setFloatingWindowWidgetTitle(ch4Payload.productName ?: "")
+        val bound = payloadVm.floatingWindowPayloadIndex.value
+        if (bound == null || bound == ch4Payload.payloadIndexType) {
+            payloadVm.setFloatingWindowWidgetTitle(ch4Payload.productName ?: "")
+        }
     }
 
     LaunchedEffect(primaryComponentIndexType) {
@@ -1093,7 +1099,7 @@ fun payloadWidget(psdkCurrentType: PayloadIndexType, currentPayload: PayloadDTO)
 }
 
 @Composable
-internal fun floatingWindowBox(dragHandle: Modifier) {
+internal fun floatingWindowBox(dragHandle: Modifier, methanePort: PayloadIndexType?, sections: MethaneWindowSections) {
     val payloadVm = PayloadInfoVmLocal.current
     val mainVm = MainVmLocal.current
     val baseInfoVM = BaseInfoVmLocal.current
@@ -1170,25 +1176,48 @@ internal fun floatingWindowBox(dragHandle: Modifier) {
                 .padding(4.dp)
                 .verticalScroll(scrollState)
         ) {
-            val showSettings by payloadVm.showMethaneWindowSettings.collectAsStateWithLifecycle()
-            val health by payloadVm.methaneHealth.collectAsStateWithLifecycle()
-            val message = if (floatingWindowWidgetTitle.equals("BL-CH4 400", ignoreCase = true)) {
-                val frame by payloadVm.methaneLiveFrame.collectAsStateWithLifecycle()
-                payloadVm.methaneWindowText(frame.record,
-                    frame.concentration.takeUnless { health.phase == MethanePhase.WAITING_METHANE },
-                    frame.light.takeUnless { health.phase == MethanePhase.WAITING_LIGHT })
+            if (methanePort == null) {
+                val bound by payloadVm.floatingWindowPayloadIndex.observeAsState()
+                val message by payloadVm.floatingWindowWidgetMsg.observeAsState()
+                val widgets by payloadVm.windowWidgets.collectAsStateWithLifecycle()
+                val hint = if (bound != null) widgets[bound]?.floatingWindowWidget?.hintMessage else message?.display(true)
+                Text(hint.orEmpty().ifBlank { stringResource(R.string.floatWindowsMsgIsEmpty) },
+                    color = Color.White, fontSize = 10.sp, lineHeight = 20.sp)
             } else {
-                val widgetMessage by payloadVm.floatingWindowWidgetMsg.observeAsState()
-                widgetMessage
+                val live by payloadVm.methaneLiveFrame.collectAsStateWithLifecycle()
+                val health by payloadVm.methaneHealth.collectAsStateWithLifecycle()
+                val frame = live.takeIf { it.port == methanePort }
+                val phase = if (frame != null || live.port == null) health else MethaneHealth(MethanePhase.WAITING_DATA)
+                val status = phase.message(LocalContext.current)
+                val partial = phase.phase == MethanePhase.WAITING_LIGHT || phase.phase == MethanePhase.WAITING_METHANE
+                val current = frame?.takeIf { status.isEmpty() || partial }
+                Column(Modifier.fillMaxWidth()) {
+                    if (status.isNotEmpty()) Text(status, color = Color.White, fontSize = 10.sp, lineHeight = 16.sp)
+                    if (floatingWindowWidgetTitle.equals("BL-CH4 400", ignoreCase = true)) {
+                        MethaneReadings(current, phase.phase)
+                    } else if (current != null) {
+                        val text = payloadVm.methaneReadingText(current.record, current.concentration, current.light)
+                        Text(text, color = Color.White, fontSize = 10.sp, lineHeight = 16.sp)
+                    }
+                    if (sections.rate) key(methanePort, frame?.generation) {
+                        val reading = when {
+                            phase.phase == MethanePhase.STALE -> MethaneFlowRate.Unavailable.STALE
+                            current == null -> MethaneFlowRate.Unavailable.WAITING
+                            else -> remember(payloadVm, current.generation) { payloadVm.windowFlowRate(current.generation) }
+                                .collectAsStateWithLifecycle(initialValue = MethaneFlowRate.Unavailable.WAITING).value
+                        }
+                        FlowRateRow(reading)
+                    }
+                    if (sections.scan || sections.sensitivity) {
+                        val connection by payloadVm.windowConnection.collectAsStateWithLifecycle()
+                        val snapshot by payloadVm.windowParameters.collectAsStateWithLifecycle()
+                        val params = snapshot?.takeIf { it.connection == connection && it.connection.port == methanePort &&
+                            it.frameGeneration == frame?.generation && phase.phase != MethanePhase.STALE }
+                        MethaneParameterRows(sections, current?.record?.reportedScan ?: params?.scan,
+                            params?.angle, params?.speed, params?.sensitivity ?: current?.record?.sl)
+                    }
+                }
             }
-            val isMethaneWindow = floatingWindowWidgetTitle.equals(payloadWithCh4?.productName, ignoreCase = true)
-            val status = if (isMethaneWindow) health.message(LocalContext.current) else ""
-            val text = if (status.isEmpty()) message?.display(showSettings || !isMethaneWindow).orEmpty()
-                else if (health.phase == MethanePhase.WAITING_LIGHT || health.phase == MethanePhase.WAITING_METHANE)
-                    listOfNotNull(status, message?.display(showSettings)).joinToString("\n")
-                else status
-            Text(text.ifBlank { stringResource(R.string.floatWindowsMsgIsEmpty) },
-                color = Color.White, fontSize = 10.sp, lineHeight = 20.sp)
         }
 
     }

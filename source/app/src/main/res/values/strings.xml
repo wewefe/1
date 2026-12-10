@@ -604,6 +604,15 @@
     <string name="pilot_unavailable">Could not open DJI Pilot 2</string>
     <string name="methane_window_settings_title">Methane window settings</string>
     <string name="methane_window_show_settings">Show settings in the window</string>
+    <string name="window_show_rate">Show emission rate</string>
+    <string name="window_show_scan">Show ring scan</string>
+    <string name="window_scan_hint">Includes angle and speed</string>
+    <string name="window_show_sensitivity">Show sensitivity</string>
+    <string name="window_ring_scan">Ring scan</string>
+    <string name="window_scan_on">On</string>
+    <string name="window_scan_off">Off</string>
+    <string name="window_sensitivity_high">High</string>
+    <string name="window_sensitivity_normal">Normal</string>
     <string name="flow_rate">Flow Rate</string>
     <string name="flow_rate_estimate">Estimate</string>
     <string name="flow_rate_number" translatable="false">%1$,.2f</string>

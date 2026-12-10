@@ -29,7 +29,7 @@ import java.io.IOException
 
 @Composable
 internal fun BoxScope.ManagedPreviewOverlay(vm: FlyVm, camera: ComponentIndexType?, name: String?,
-                                           primarySlot: Boolean, details: () -> Unit) {
+                                           primarySlot: Boolean, showSourceLabel: Boolean = true, details: () -> Unit) {
     val product by vm.previewProduct.collectAsStateWithLifecycle()
     if (!PreviewPolicy.supports(product)) return
     val policy by vm.previewDiagnostics.policy.collectAsStateWithLifecycle()
@@ -37,7 +37,7 @@ internal fun BoxScope.ManagedPreviewOverlay(vm: FlyVm, camera: ComponentIndexTyp
     val session by vm.previewSession.collectAsStateWithLifecycle()
     val port = ComponentIndexType.PORT_1
 
-    if ((primarySlot || policy.enhanced) && (camera == port || camera == ComponentIndexType.FPV || camera == null)) {
+    if (showSourceLabel && (primarySlot || policy.enhanced) && (camera == port || camera == ComponentIndexType.FPV || camera == null)) {
         val label = when (camera) {
             null -> stringResource(R.string.preview_diagnostics)
             ComponentIndexType.FPV -> "FPV"

@@ -46,6 +46,8 @@ object ConstantUtil {
     // 甲烷扫描范围
     val SHARED_METHANE_SCAN_RANGE = "share_methane_scan_range"
     const val SHOW_METHANE_WINDOW_SETTINGS = "show_methane_window_settings"
+    const val SHOW_METHANE_WINDOW_SCAN = "show_methane_window_scan"
+    const val SHOW_METHANE_WINDOW_SENSITIVITY = "show_methane_window_sensitivity"
     const val SHOW_FLOW_RATE = "show_methane_flow_rate"
 
     // 甲烷记录原始版本、缓存key

@@ -310,6 +310,9 @@ class PayloadRepository @Inject constructor(
     private var displayManager: dji.v5.manager.interfaces.IPayloadManager? = null
     private val _liveFrame = MutableStateFlow(MethaneLiveFrame(0, null))
     internal val liveFrame = _liveFrame.asStateFlow()
+    // The rate uses the paired sample after flight position, speed and wind have been attached.
+    private val _windowRateSample = MutableStateFlow<Pair<Long, Ch4PayloadJsonDTO?>>(0L to null)
+    internal val windowRateSample = _windowRateSample.asStateFlow()
     private val _methaneHealth = MutableStateFlow(MethaneHealth(MethanePhase.WAITING_PAYLOAD))
     internal val methaneHealth = _methaneHealth.asStateFlow()
 
@@ -1240,7 +1243,9 @@ class PayloadRepository @Inject constructor(
     }
 
     private fun resetLiveDisplay(session: Long, health: MethaneHealth) {
-        _liveFrame.value = MethaneLiveFrame(++displayGeneration, null)
+        displayGeneration++
+        _windowRateSample.value = displayGeneration to null
+        _liveFrame.value = MethaneLiveFrame(displayGeneration, null, port = displayPort)
         _methaneHealth.value = health
         msdkRepository.setMethaneFloatingHealth(session, health, reset = true)
     }
@@ -1523,12 +1528,13 @@ class PayloadRepository @Inject constructor(
             arrival, wallTime, port?.fragments?.frameSpanMs ?: 0L, batched)
         val display = record.copy(baseList = record.baseList.toMutableList())
         fix?.applyTo(display)
-        processPayloadRecord(record, rule, fix, getRangeAttitudeList(poses, arrival), wallTime)
+        val windowGeneration = displayGeneration.takeIf { port != null && port.index == displayPort }
+        processPayloadRecord(record, rule, fix, getRangeAttitudeList(poses, arrival), wallTime, windowGeneration)
         publishLive(display)
     }
 
     private fun processPayloadRecord(payloadCh4Record: Ch4PayloadJsonDTO, ruleAtReceipt: MethaneAdjustRuleDTO,
-                                     fix: MethaneAlarmPosition?, rangeAttitudeList: List<FlightTmpStateDTO>, wallTime: Long) {
+                                     fix: MethaneAlarmPosition?, rangeAttitudeList: List<FlightTmpStateDTO>, wallTime: Long, windowGeneration: Long?) {
         val candidate = if (ch4Payload()?.isCamera == false) {
             refreshAlarmPhotoThreshold()
             alarmSnapshotInitialization.photos.candidate(payloadCh4Record)
@@ -1549,6 +1555,11 @@ class PayloadRepository @Inject constructor(
                 attachAttitudeToPayloadRecord(payloadCh4Record, packetVersion, fix)
                 val keepLocalHistory = capture?.acceptsFilteredPacket(payloadCh4Record, ruleAtReceipt) ?: true
                 _ch4PayloadRecord.value = payloadCh4Record
+                if (windowGeneration != null && payloadCh4Record.rt != 1) {
+                    _windowRateSample.update { previous ->
+                        if (previous.first == windowGeneration) windowGeneration to payloadCh4Record else previous
+                    }
+                }
                 updateDataVersion(payloadCh4Record.baseList.getOrNull(0))
 
 //                viewModelScope.launch(Dispatchers.Main) {

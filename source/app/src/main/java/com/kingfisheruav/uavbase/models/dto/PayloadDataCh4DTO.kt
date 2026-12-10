@@ -1,5 +1,6 @@
 package com.kingfisheruav.uavbase.models.dto
 
+import com.google.gson.JsonObject
 import com.kingfisheruav.uavbase.modules.GsonSingleton
 import com.kingfisheruav.uavbase.utils.AppLog
 import com.tencent.bugly.crashreport.CrashReport
@@ -145,6 +146,8 @@ data class Ch4PayloadJsonDTO(
 
     // 灵敏度等级：0高，1常规
     var sl:Int?=null,
+    // Keep the wire/default value of sw for existing consumers; the window shows only reported values.
+    @Transient var reportedScan: Int? = null,
 ) {
     @Transient var deviceFrameTime: Long? = null
     @Transient var alarmSampleIndex: Int? = null
@@ -156,7 +159,9 @@ data class Ch4PayloadJsonDTO(
 
         fun parseFromJson(payloadString: String?, allowSingleChannel: Boolean = false): Ch4PayloadJsonDTO? {
             try {
-                val payload = GsonSingleton.gson.fromJson(payloadString, Ch4PayloadJsonDTO::class.java)
+                val json = GsonSingleton.gson.fromJson(payloadString, JsonObject::class.java)
+                val payload = GsonSingleton.gson.fromJson(json, Ch4PayloadJsonDTO::class.java)
+                payload.reportedScan = payload.sw.takeIf { json.has("sw") && (it == 0 || it == 1) }
                 // 定义时间
                 payload.deviceFrameTime = payload.t
                 payload.recordTimestamp = System.currentTimeMillis() / 1000 * 1000

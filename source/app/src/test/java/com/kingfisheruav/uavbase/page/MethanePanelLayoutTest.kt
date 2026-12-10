@@ -9,7 +9,6 @@ import org.junit.Test
 class MethanePanelLayoutTest {
     private val chart = MethanePanel.Chart
     private val readings = MethanePanel.Readings
-    private val flow = MethanePanel.FlowRate
 
     @Test fun chartStartsBesidePlotButtonAndReadingsAtBottom() {
         val layout = MethanePanelLayout(600.dp, 400.dp, setOf(chart, readings))
@@ -47,15 +46,19 @@ class MethanePanelLayoutTest {
         assertEquals(DpOffset(0.dp, 170.dp - layout.heightOf(readings)), positions[readings])
     }
 
-    @Test fun flowStartsBesideReadingsAndAllThreeRemainReachableAfterDragOrResize() {
-        val panels = setOf(chart, readings, flow)
-        val wideLayout = MethanePanelLayout(600.dp, 400.dp, panels)
-        val wide = wideLayout.positions(emptyMap(), 92.dp)
-        assertEquals(wide.getValue(readings).x + wideLayout.panelWidth + FlightControlGap, wide.getValue(flow).x)
-        assertEquals(400.dp, wide.getValue(flow).y + wideLayout.heightOf(flow))
+    @Test fun expandedReadingsAndChartRemainReachableAfterDragOrResize() {
+        val panels = setOf(chart, readings)
+        val baseline = MethanePanelLayout(600.dp, 400.dp, panels)
+        val wide = baseline.positions(mapOf(readings to DpOffset(400.dp, 274.dp)), 92.dp)
+        val extra = MethaneWindowSections(rate = true, scan = true, sensitivity = true).extraHeight
+        val expanded = MethanePanelLayout(600.dp, 400.dp, panels, extra)
+        val adjusted = expanded.positions(wide, 92.dp)
+        assertEquals(400.dp, adjusted.getValue(readings).x)
+        assertEquals(400.dp, adjusted.getValue(readings).y + expanded.heightOf(readings))
+        assertEquals(baseline.heightOf(readings) + extra, expanded.heightOf(readings))
         for (width in listOf(160.dp, 405.dp, 406.dp, 600.dp)) {
             val height = 170.dp
-            val layout = MethanePanelLayout(width, height, panels)
+            val layout = MethanePanelLayout(width, height, panels, extra)
             val positions = layout.positions(wide, 92.dp)
             for ((panel, at) in positions) {
                 assertTrue(at.x >= 0.dp && at.x + layout.panelWidth <= width)

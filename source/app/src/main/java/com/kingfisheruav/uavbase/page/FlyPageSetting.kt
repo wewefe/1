@@ -5540,16 +5540,29 @@ private fun SettingContentPsdk(showWindowSettings: Boolean, openWindowSettings: 
     // 是否显示浮窗
     val showFloatingWindow by payloadVm.showFloatingWindow.observeAsState(false)
     val showParameters by payloadVm.showMethaneWindowSettings.collectAsStateWithLifecycle()
+    val scan by payloadVm.showWindowScan.collectAsStateWithLifecycle()
+    val sensitivity by payloadVm.showWindowSensitivity.collectAsStateWithLifecycle()
     if (showWindowSettings) {
-        val showFlowRate by payloadVm.showFlowRate.collectAsStateWithLifecycle()
+        val rate by payloadVm.showFlowRate.collectAsStateWithLifecycle()
         Column {
+            ConfigOneColumn(label = stringResource(AppR.string.window_show_rate),
+                boxClick = { payloadVm.setShowFlowRate(!rate) }) {
+                Switch(checked = rate, onCheckedChange = payloadVm::setShowFlowRate)
+            }
             ConfigOneColumn(label = stringResource(AppR.string.methane_window_show_settings),
                 boxClick = { payloadVm.setShowMethaneWindowSettings(!showParameters) }) {
                 Switch(checked = showParameters, onCheckedChange = payloadVm::setShowMethaneWindowSettings)
             }
-            ConfigOneColumn(label = stringResource(AppR.string.flow_rate),
-                boxClick = { payloadVm.setShowFlowRate(!showFlowRate) }) {
-                Switch(checked = showFlowRate, onCheckedChange = payloadVm::setShowFlowRate)
+            if (showParameters) Column(Modifier.padding(start = 12.dp)) {
+                ConfigOneColumn(label = stringResource(AppR.string.window_show_scan),
+                    hintMessage = stringResource(AppR.string.window_scan_hint),
+                    boxClick = { payloadVm.setShowWindowScan(!scan) }) {
+                    Switch(checked = scan, onCheckedChange = payloadVm::setShowWindowScan)
+                }
+                ConfigOneColumn(label = stringResource(AppR.string.window_show_sensitivity),
+                    boxClick = { payloadVm.setShowWindowSensitivity(!sensitivity) }) {
+                    Switch(checked = sensitivity, onCheckedChange = payloadVm::setShowWindowSensitivity)
+                }
             }
         }
         return
@@ -5922,7 +5935,7 @@ private fun SettingContentPsdk(showWindowSettings: Boolean, openWindowSettings: 
 
         ConfigOneColumn(label = stringResource(AppR.string.methane_window_settings_title), boxClick = openWindowSettings) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(if (showParameters) AppR.string.methane_window_settings_visible
+                Text(stringResource(if (showParameters && (scan || sensitivity)) AppR.string.methane_window_settings_visible
                     else AppR.string.methane_window_settings_hidden), color = Color.LightGray,
                     style = MaterialTheme.typography.labelSmall)
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color.White)

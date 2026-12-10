@@ -69,7 +69,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
@@ -127,7 +126,7 @@ internal class LiveStreamPopupPosition(private val buttonOffsetY: Int) : PopupPo
 internal fun FlightActionOverlay(
     listModifier: Modifier,
     scrollState: ScrollState,
-    bottomInset: Dp
+    previews: FlightPreviewLayout
 ) {
     val flyMediaVm = FlyMediaVmLocal.current
    val payloadInfoVm = PayloadInfoVmLocal.current
@@ -163,6 +162,14 @@ internal fun FlightActionOverlay(
     val showReadings by payloadInfoVm.showFloatingWindow.observeAsState(false)
     val showFlowRate by payloadInfoVm.showFlowRate.collectAsStateWithLifecycle()
     val readingsTitle by payloadInfoVm.floatingWindowWidgetTitle.observeAsState()
+    val selectedPort by payloadInfoVm.floatingWindowPayloadIndex.observeAsState()
+    val methanePort = payloadWithCh4?.takeIf {
+        if (selectedPort != null) selectedPort == it.payloadIndexType
+        else readingsTitle != null && readingsTitle.equals(it.productName, ignoreCase = true)
+    }?.payloadIndexType
+    val parameters by payloadInfoVm.showMethaneWindowSettings.collectAsStateWithLifecycle()
+    val scan by payloadInfoVm.showWindowScan.collectAsStateWithLifecycle()
+    val sensitivity by payloadInfoVm.showWindowSensitivity.collectAsStateWithLifecycle()
 
 
     // 直播参数
@@ -268,11 +275,11 @@ internal fun FlightActionOverlay(
 
     Row(
         Modifier.fillMaxSize().zIndex(4f)
-            .padding(top = FlightControlGap, bottom = bottomInset + FlightControlGap, end = FlightToolWidth + FlightControlGap * 2),
+            .padding(top = FlightControlGap, bottom = FlightControlGap, end = FlightPanelEndInset),
         horizontalArrangement = Arrangement.spacedBy(FlightControlGap)
     ) {
         Column(
-            modifier = listModifier.verticalScroll(scrollState),
+            modifier = Modifier.padding(bottom = previews.panelsBottomInset).then(listModifier).verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(FlightControlGap)
         ) {
             Row(Modifier.height(FlightActionHeight), verticalAlignment = Alignment.CenterVertically) {
@@ -329,11 +336,14 @@ internal fun FlightActionOverlay(
                 showChart = mainVm.lazyLoadTimeKeys.contains(1500) && showCh4Chart,
                 showReadings = mainVm.lazyLoadTimeKeys.contains(2000) && showReadings &&
                     payloadWithCh4 != null && readingsTitle != null,
-                showFlowRate = showFlowRate && payloadWithCh4 != null,
+                methanePort = methanePort,
+                sections = if (methanePort == null) MethaneWindowSections()
+                    else MethaneWindowSections(showFlowRate, parameters && scan, parameters && sensitivity),
+                previews = previews,
                 chartTop = (FlightActionHeight + FlightControlGap) * 2 -
                     with(LocalDensity.current) { scrollState.value.toDp() }
             )
-            if (liveSiteShow) {
+            if (liveSiteShow) BoxWithConstraints(Modifier.fillMaxWidth().height((maxHeight - previews.panelsBottomInset).coerceAtLeast(0.dp))) {
                 var childOptionType by remember { mutableStateOf<String?>(null) }
                 val buttonOffsetY = with(LocalDensity.current) { (FlightActionHeight + FlightControlGap).roundToPx() } - scrollState.value
                 val panelBounds = Modifier.sizeIn(maxWidth = maxWidth, maxHeight = maxHeight)

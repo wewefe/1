@@ -1,6 +1,7 @@
 package com.kingfisheruav.uavbase.repository
 
 import android.content.Context
+import dji.v5.manager.aircraft.payload.PayloadIndexType
 import com.kingfisheruav.uavbase.R
 import com.kingfisheruav.uavbase.models.dto.Ch4PayloadJsonDTO
 
@@ -28,7 +29,8 @@ internal data class MethaneLiveFrame(
     val generation: Long,
     val record: Ch4PayloadJsonDTO?,
     val concentration: Double? = null,
-    val light: Int? = null
+    val light: Int? = null,
+    val port: PayloadIndexType? = null
 ) {
     fun next(sample: Ch4PayloadJsonDTO, phase: MethanePhase) = copy(
         record = sample,

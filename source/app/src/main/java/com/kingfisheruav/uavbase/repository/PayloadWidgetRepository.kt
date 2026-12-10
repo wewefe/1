@@ -1,6 +1,7 @@
 package com.kingfisheruav.uavbase.repository
 
 import com.kingfisheruav.uavbase.services.MsdkRepository
+import com.kingfisheruav.uavbase.models.PayloadWindowText
 import com.kingfisheruav.uavbase.utils.AppLog
 import com.kingfisheruav.uavbase.utils.reportNonFatal
 import com.kingfisheruav.uavbase.utils.safeLaunch
@@ -119,6 +120,36 @@ class PayloadWidgetRepository  @Inject constructor(
         }
     }
 
+    internal data class WindowParameters(
+        val connection: AlarmSnapshotInitialization.Connection<PayloadIndexType>,
+        val frameGeneration: Long, val scan: Int?, val angle: String?, val speed: String?, val sensitivity: Int?
+    )
+
+    private val _windowParameters = MutableStateFlow<WindowParameters?>(null)
+    internal val windowParameters = _windowParameters.asStateFlow()
+
+    private fun windowParameters(
+        info: PayloadWidgetInfo, connection: AlarmSnapshotInitialization.Connection<PayloadIndexType>, generation: Long
+    ): WindowParameters {
+        val config = info.configInterfaceWidgetList.orEmpty()
+        fun choice(widget: PayloadWidget?): String? = widget?.let {
+            if (it.widgetType == WidgetType.LIST) it.subItemsList.orEmpty().getOrNull(it.widgetValue)?.subItemsName
+            else it.widgetValue.toString()
+        }?.takeIf { it.isNotBlank() }
+        fun named(vararg names: String) = config.firstOrNull {
+            it.widgetName.orEmpty().trim().lowercase() in names
+        }
+        val hint = PayloadWindowText.parametersFromHint(info.floatingWindowWidget?.hintMessage.orEmpty())
+        val angle = choice(named("转动角度", "旋转角度", "扫描角度", "角度", "rotation angle", "scan angle", "angle")) ?: hint.angle
+        val speed = choice(named("转动速度", "旋转速度", "扫描速度", "速度", "rotation speed", "scan speed", "speed"))
+        val scan = info.mainInterfaceWidgetList.orEmpty().firstOrNull {
+            it.widgetType == WidgetType.SWITCH && it.isScanControl()
+        }?.widgetValue
+        return WindowParameters(connection, generation, scan?.takeIf { it in 0..1 } ?: hint.scan,
+            angle?.let { if (it.toDoubleOrNull() != null) "$it°" else it }, speed ?: hint.speed,
+            named("灵敏度", "sensitivity")?.widgetValue ?: hint.sensitivity)
+    }
+
     private var version = 1;
 
     /**
@@ -201,6 +232,10 @@ class PayloadWidgetRepository  @Inject constructor(
                     if (bound != null && payloadRepository.alarmSnapshotInitialization.connection.value == bound) {
                         val photo = widgetInfo.configInterfaceWidgetList.orEmpty().singleOrNull { it.isAlarmPhoto() }
                         payloadRepository.alarmSnapshotInitialization.photos.readSwitch(bound.generation, photo?.widgetValue)
+                        val frame = payloadRepository.liveFrame.value
+                        if (frame.port == payloadIndex) {
+                            _windowParameters.value = windowParameters(widgetInfo, bound, frame.generation)
+                        }
                         val mainWidgets = widgetInfo.mainInterfaceWidgetList
                         val scan = mainWidgets.orEmpty().firstOrNull { it.isScanControl() }
                         val values = scan?.widgetValue to photo?.widgetValue
@@ -238,6 +273,7 @@ class PayloadWidgetRepository  @Inject constructor(
 
     // 注销监听
     fun destroyListener() {
+        _windowParameters.value = null
         payloadListeners.values.forEach { it.active.set(false) }
         debounceJobs.values.forEach { it.cancel() }
         debounceJobs.clear()

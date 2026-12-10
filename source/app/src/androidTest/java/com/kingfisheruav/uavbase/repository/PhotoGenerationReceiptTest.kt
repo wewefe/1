@@ -5,6 +5,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.kingfisheruav.uavbase.db.UavDatabase
 import com.kingfisheruav.uavbase.db.MIGRATION_28_29
 import com.kingfisheruav.uavbase.db.MIGRATION_29_30
+import com.kingfisheruav.uavbase.db.MIGRATION_30_31
 import com.kingfisheruav.uavbase.db.entity.LocalMetharenDO
 import com.kingfisheruav.uavbase.db.entity.MessageRetryDO
 import com.kingfisheruav.uavbase.db.entity.PhotoGenerationReceipt
@@ -175,29 +176,34 @@ class PhotoGenerationReceiptTest {
         assertEquals(1, generated())
     }
 
-    @Test fun upgradePopulated28And29ThroughRoom() = runBlocking {
-        for (version in listOf(28, 29)) {
+    @Test fun upgradePopulated28Through30ViaRoom() = runBlocking {
+        for (version in listOf(28, 29, 30)) {
             val name = "photo-upgrade-${UUID.randomUUID()}"
             try {
                 // Reconstruct the previous schema in a private fixture using only the
-                // additive changes of versions 29/30. Room validates the entire result.
+                // additive changes since version 28. Room validates the entire result.
                 val schema = mutableListOf<String>()
                 db.openHelper.writableDatabase.query("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND type IN ('table','index') ORDER BY type DESC").use {
                     while (it.moveToNext()) schema.add(it.getString(0))
                 }
                 context.openOrCreateDatabase(name, 0, null).use { fixture ->
                     for (sql in schema) {
-                        if (listOf("sqlite_sequence", "android_metadata", "room_master_table", "photo_generation_receipt").any { it in sql }) continue
+                        if (listOf("sqlite_sequence", "android_metadata", "room_master_table").any { it in sql }) continue
+                        if (version < 30 && "photo_generation_receipt" in sql) continue
                         if (version == 28 && "index_methare_history_info_data_id_order_id" in sql) continue
                         val old = if (version == 28) sql.replace(", `capture_mode` TEXT", "").replace(", `packet_version_key` TEXT", "") else sql
-                        fixture.execSQL(old)
+                        fixture.execSQL(old.replace(", `alarm_sample_index` INTEGER", "").replace(", `alarm_position_source` TEXT", ""))
                     }
                     fixture.execSQL("INSERT INTO message_retry(dataId, messageType, handleState, retryNum, fileNameList) VALUES ('gw','photo',1,0,'old.jpg')")
+                    fixture.execSQL("INSERT INTO methare_history_info(data_id,version_key,order_id,create_time,is_alarm) VALUES ('device','pre-upgrade',7,1000,1)")
                     fixture.version = version
                 }
                 val migrated = Room.databaseBuilder(context, UavDatabase::class.java, name)
-                    .addMigrations(MIGRATION_28_29, MIGRATION_29_30).build()
+                    .addMigrations(MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31).build()
                 try {
+                    val original = migrated.payloadDao().selectHistoryData("device", "pre-upgrade", "7")!!
+                    assertNull(original.alarmSampleIndex)
+                    assertNull(original.alarmPositionSource)
                     assertEquals("old.jpg", migrated.messageRetryDao().syncOverviewData(0).single().fileNameList)
                     assertTrue(migrated.photoGenerationDao().pending().isEmpty())
                     assertEquals(0, migrated.photoGenerationDao().rangeAdjustment(0).generated)

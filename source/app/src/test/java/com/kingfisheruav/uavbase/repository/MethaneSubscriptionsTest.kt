@@ -39,11 +39,12 @@ class MethaneSubscriptionsTest {
         every { target.addPayloadDataListener(capture(data)) } just Runs
         every { target.addPayloadBasicInfoListener(capture(info)) } just Runs
         var connected = true
+        var elapsedMs = 9000L
         val received = mutableListOf<Byte>()
         val subscriptions = MethaneSubscriptions(this, StandardTestDispatcher(testScheduler), 1,
             { connected }, { _, _, _ -> }, { _, bytes -> received.add(bytes.single()) },
             { mapOf(1 to target, 2 to second) },
-            { testScheduler.currentTime })
+            { elapsedMs })
         subscriptions.discover()
         subscriptions.discover()
         val first = subscriptions[1]!!
@@ -57,7 +58,9 @@ class MethaneSubscriptionsTest {
         assertSame(first.reception, subscriptions[1]!!.reception)
         assertTrue(subscriptions[1]!!.online)
         data.last().onDataFromPayloadUpdate(byteArrayOf(2))
+        elapsedMs += 500
         runCurrent()
+        assertEquals(9000L, subscriptions[1]!!.receivedAt)
         assertEquals(listOf(2.toByte()), received)
         connected = false
         data.last().onDataFromPayloadUpdate(byteArrayOf(3))
@@ -65,6 +68,27 @@ class MethaneSubscriptionsTest {
         assertEquals(1, received.size)
         subscriptions.close()
         verify(exactly = 0) { target.clearAllPayloadBasicInfoListener() }
+    }
+
+    @Test fun backToBackMountChangesResetLocationIdentityOnTheSamePort() = runTest {
+        val manager = mockk<IPayloadManager>(relaxed = true)
+        val subscriptions = MethaneSubscriptions(this, StandardTestDispatcher(testScheduler), 1,
+            { true }, { _, _, _ -> }, { _, _ -> }, { mapOf(1 to manager) }, { 0L })
+        subscriptions.discover()
+        val port = subscriptions[1]!!
+        val model = "model" to "fw"
+        port.updatePositionIdentity(model, "a")
+        val first = port.positionBinding
+        port.updatePositionIdentity(model, "a")
+        assertEquals(first, port.positionBinding)
+        port.updatePositionIdentity(null, null)
+        assertNull(port.positionModel)
+        port.updatePositionIdentity(model, "a")
+        assertEquals(first + 2, port.positionBinding)
+        port.updatePositionIdentity(model, "b")
+        assertEquals(first + 3, port.positionBinding)
+        assertEquals(model, port.positionModel)
+        subscriptions.close()
     }
 
     @Test fun partialRegistrationRollsBackAndReplacementUsesItsOwnManager() = runTest {

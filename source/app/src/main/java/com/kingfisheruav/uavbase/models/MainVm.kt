@@ -2694,7 +2694,9 @@ class MainVm @Inject constructor(
             // 经纬度
             val lat = payloadDataCh4.baseList.getOrNull(3)?.toDoubleOrNull()
             val lon = payloadDataCh4.baseList.getOrNull(2)?.toDoubleOrNull()
-            if (lat == null || lon == null || (lon == 0.0 && lat == 0.0)) {
+            // A detection without a location still counts; its null map point skips tile drawing.
+            if (payloadDataCh4.alarmPositionSource != Ch4PayloadJsonDTO.UNAVAILABLE_POSITION &&
+                (lat == null || lon == null || (lon == 0.0 && lat == 0.0))) {
                 return@launch
             }
 

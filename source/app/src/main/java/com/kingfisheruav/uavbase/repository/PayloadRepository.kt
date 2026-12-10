@@ -1264,6 +1264,12 @@ class PayloadRepository @Inject constructor(
         msdkRepository.updatePilotFloatingTelemetry(session, record)
     }
 
+    private val alarmTimings by lazy { context.resources.methaneTimingProfiles() }
+    private data class PositionSession(val port: MethaneSubscriptions.Port<PayloadIndexType>?,
+        val flight: MethanePoseHistory, val gimbalGeneration: Long, val payloadGeneration: Long?)
+    private var positionSession: PositionSession? = null
+    private var alarmLocator = MethaneAlarmLocator()
+
     private suspend fun onPortData(port: MethaneSubscriptions.Port<PayloadIndexType>, bytes: ByteArray) {
         val index = ComponentIndexType.find(port.index.value())
         val text = bytes.toString(Charsets.UTF_8)
@@ -1280,7 +1286,8 @@ class PayloadRepository @Inject constructor(
                 return
             }
         }
-        port.fragments.append(text) { json ->
+        val batched = text.count { it == '}' } > 1
+        port.fragments.append(text, port.receivedAt) { json ->
             port.reception.completeFrames++
             val known = index == _ch4ComponentIndex.value
             if (!known && _ch4ComponentIndex.value != null) return@append
@@ -1328,7 +1335,7 @@ class PayloadRepository @Inject constructor(
                 LogUtil.recordLog("methane_first_dual_sample session=$session port=${port.index} elapsed=${now-port.reception.startedAt}")
             }
             if (record.ch4.size == record.cd.size) {
-                acceptPairedRecord(record)
+                acceptPairedRecord(record, port, port.receivedAt, port.receivedWallTime, batched)
             } else {
                 // History, uploads and alarms retain their paired-sample contract.
                 record.cleanCh4 = record.ch4.toMutableList()
@@ -1493,28 +1500,41 @@ class PayloadRepository @Inject constructor(
      * 定义甲烷负载json消息
      */
     fun setPayloadRecord(record: String) {
+        val arrival = SystemClock.elapsedRealtime()
+        val wallTime = System.currentTimeMillis()
         scope.launch(receiveDispatcher) {
             val parsed = Ch4PayloadJsonDTO.parseFromJson(record) ?: return@launch
-            acceptPairedRecord(parsed)
+            acceptPairedRecord(parsed, null, arrival, wallTime, false)
         }
     }
 
-    private fun acceptPairedRecord(record: Ch4PayloadJsonDTO) {
-        // Rendering uses the same filter, but does not wait for attitude lookup, history or MQTT.
-        val display = record.copy()
-        ch4DataClean(display)
-        processPayloadRecord(record)
+    private fun acceptPairedRecord(record: Ch4PayloadJsonDTO, port: MethaneSubscriptions.Port<PayloadIndexType>?,
+                                   arrival: Long, wallTime: Long, batched: Boolean) {
+        val rule = _methaneAdjustRule.value ?: MethaneAdjustRuleDTO()
+        rule.cleanSamples(record)
+        val poses = flightRepository.methanePoses
+        val session = PositionSession(port, poses, poses.generation, port?.positionBinding)
+        if (session != positionSession) {
+            alarmLocator = MethaneAlarmLocator(arrival)
+            positionSession = session
+        }
+        val timing = port?.positionModel?.let { alarmTimings[it] }
+        val fix = alarmLocator.locate(record, rule.validRangeLeft, port?.index?.value(), poses, timing,
+            arrival, wallTime, port?.fragments?.frameSpanMs ?: 0L, batched)
+        val display = record.copy(baseList = record.baseList.toMutableList())
+        fix?.applyTo(display)
+        processPayloadRecord(record, rule, fix, getRangeAttitudeList(poses, arrival), wallTime)
         publishLive(display)
     }
 
-    private fun processPayloadRecord(payloadCh4Record: Ch4PayloadJsonDTO) {
+    private fun processPayloadRecord(payloadCh4Record: Ch4PayloadJsonDTO, ruleAtReceipt: MethaneAdjustRuleDTO,
+                                     fix: MethaneAlarmPosition?, rangeAttitudeList: List<FlightTmpStateDTO>, wallTime: Long) {
         val candidate = if (ch4Payload()?.isCamera == false) {
             refreshAlarmPhotoThreshold()
             alarmSnapshotInitialization.photos.candidate(payloadCh4Record)
         } else null
         val sourceVersion = payloadCh4Record.getVersion().orEmpty()
         val capture = flightRepository.historyRecordPolicy.capture(sourceVersion)
-        val ruleAtReceipt = _methaneAdjustRule.value
         val packetVersion = try {
             handleRecordVersionReDefine(sourceVersion)
         } catch (e: Exception) {
@@ -1526,16 +1546,8 @@ class PayloadRepository @Inject constructor(
         }
         scope.launch {
             try {
-                val currentRecordTime = System.currentTimeMillis() // 当前记录的时间，单位毫秒
-                // 获得当前记录时间，前一秒内的所有飞行姿态数据
-                val rangeAttitudeList = getRangeAttitudeList(currentRecordTime)
-//                val startTime = LocalDateTime.now()
-//           AppLog.d(TAG, "receive data $record ")
-                // new 拼接飞机、云台数据到记录中
-                attachAttitudeToPayloadRecord(payloadCh4Record, rangeAttitudeList, packetVersion)
-                val keepLocalHistory = capture?.acceptsPacketForHistory(payloadCh4Record, ruleAtReceipt) ?: true
-//           AppLog.d("payloadRecord", "${startTime} start attach attitude finish ${LocalDateTime.now()} $payloadCh4Record")
-                // 增加逻辑，如果甲烷数值有不为空的数据。则重新定义当前记录的位置经纬度
+                attachAttitudeToPayloadRecord(payloadCh4Record, packetVersion, fix)
+                val keepLocalHistory = capture?.acceptsFilteredPacket(payloadCh4Record, ruleAtReceipt) ?: true
                 _ch4PayloadRecord.value = payloadCh4Record
                 updateDataVersion(payloadCh4Record.baseList.getOrNull(0))
 
@@ -1580,17 +1592,14 @@ class PayloadRepository @Inject constructor(
                 launch(Dispatchers.IO) {
                     // 对比获取一秒内的所有飞机姿态数据 和 当前的甲烷记录关联，发送数据到服务端。
                     val localVersion = if (keepLocalHistory) capture?.staticVersion ?: packetVersion else null
-                    getAndSyncAttitudeData(currentRecordTime, payloadCh4Record, rangeAttitudeList, localVersion)
+                    getAndSyncAttitudeData(wallTime, payloadCh4Record, rangeAttitudeList, localVersion)
                 }
 
                 launch(Dispatchers.IO) {
                     // 处理并保存图表展示数据
 //               AppLog.d("payloadRecord", "${startTime} start payloadFollowProcess${LocalDateTime.now()}")
 
-                    payloadFollowProcess(
-                        payloadCh4Record, capture.takeIf { keepLocalHistory },
-                        samplesAlreadyFiltered = capture?.mode == MethaneCaptureMode.STATIC
-                    )
+                    payloadFollowProcess(payloadCh4Record, capture.takeIf { keepLocalHistory })
                     candidate?.let { _alarmPhotoEvents.emit(AlarmPhotoEvent(it, payloadCh4Record)) }
 //               AppLog.d("payloadRecord", "${startTime} finish payloadFollowProcess${LocalDateTime.now()}")
 
@@ -1604,44 +1613,14 @@ class PayloadRepository @Inject constructor(
     /**
      * 获取到的数据可能会超出当前时间段1s
      */
-    private fun getRangeAttitudeList(realRecordTime:Long):List<FlightTmpStateDTO> {
-        val sourceList = flightRepository.uavInfoCache.toList()
-        // 取得数据库清除原来的list
-        flightRepository.cleanUavInfoCache()
+    private fun getRangeAttitudeList(poses: MethanePoseHistory, arrival: Long): List<FlightTmpStateDTO> {
         val result = mutableListOf<FlightTmpStateDTO>()
-        var lastState: FlightTmpStateDTO? = null
-        // 记录小于60条则取全部
-        val sourceListSize = sourceList.size
-        sourceList.forEach { oneState ->
-            if ((sourceListSize < 60 || (oneState.recordTime >= realRecordTime-1000 && oneState.recordTime <= realRecordTime))
-                && oneState.lat != 0.0 && oneState.lon != 0.0) {
-                if (flightRepository.uavInfoHasChange(lastState, oneState)) {
-                    result.add(oneState)
-                    lastState = oneState
-                }
-            }
+        for (state in poses.packetWindow(arrival)) {
+            if (flightRepository.uavInfoHasChange(result.lastOrNull(), state)) result.add(state)
         }
-//        val result = sourceList.filter {
-//                it.recordTime >= realRecordTime-1000 && it.recordTime <= realRecordTime && it.lat != 0.0 && it.lon != 0.0
-//            }
-
-        if (!result.isEmpty()) {
-            return result
-        } else if (!sourceList.isEmpty()) {
-            val last = sourceList.last()
-            if (last.lat == 0.0 || last.lon == 0.0) {
-                return emptyList()
-            } else {
-                return listOf(last)
-            }
-        } else {
-            return emptyList()
-        }
+        return result
     }
 
-    /**
-     * 获得甲烷记录前一秒的飞机姿态/云台姿态/等数据，同步到云平台
-     */
     private suspend fun getAndSyncAttitudeData(realRecordTime:Long, payloadCh4Record: Ch4PayloadJsonDTO,
                                        rangeAttitudeList: List<FlightTmpStateDTO>, localVersion: String?) {
         if (rangeAttitudeList.isEmpty()) {
@@ -1657,7 +1636,8 @@ class PayloadRepository @Inject constructor(
         val startTimeTag = rangeAttitudeList.first().recordTime
         val realTimeIntervalTag = rangeAttitudeList.last().recordTime-startTimeTag
         val attitudeList = rangeAttitudeList.map {
-            val msInterval = (((it.recordTime-startTimeTag).toDouble()/realTimeIntervalTag)*1000.0).toInt()
+            val msInterval = if (realTimeIntervalTag == 0L) 0 else
+                (((it.recordTime - startTimeTag).toDouble() / realTimeIntervalTag) * 1000.0).toInt()
             SupplementedFrameMsgDTO(
                 it.gimbalPitch,
                 it.gimbalYaw,
@@ -1706,23 +1686,22 @@ class PayloadRepository @Inject constructor(
      */
     private fun payloadFollowProcess(
         payloadCh4Record: Ch4PayloadJsonDTO,
-        capture: MethaneHistoryCapture?,
-        samplesAlreadyFiltered: Boolean
+        capture: MethaneHistoryCapture?
     ) {
         if (capture != null) {
             val sample = payloadService.parseToLocalMethaneV2(payloadCh4Record, capture.staticVersion)
             scope.launch(Dispatchers.IO) {
                 // Every admitted static packet already has a positive, above-threshold filtered sample.
-                sample.isAlarm = capture.mode == MethaneCaptureMode.STATIC || onlyCheckIsAlarm(sample)
+                sample.isAlarm = capture.mode == MethaneCaptureMode.STATIC || payloadCh4Record.cleanCh4.any { it > 0 }
                 payloadService.savePayloadDataToDB(sample, capture.mode)
                 if (capture.mode == MethaneCaptureMode.FLIGHT) {
-                    _ch4PayloadDbRecord.value = rePositionData(adjustDbData(sample))
+                    payloadService.loadCh4FromDTOV2WithClean(sample, payloadCh4Record)
+                    _ch4PayloadDbRecord.value = rePositionData(sample)
                 }
             }
         }
         // ===后续处理逻辑：
         // ====数据清洗
-        if (!samplesAlreadyFiltered) ch4DataClean(payloadCh4Record)
         _ch4PayloadCleanRecord.value = payloadCh4Record
 //        // ====数据告警验证
 //        alarmCheck(payloadCh4Record)
@@ -1954,7 +1933,7 @@ class PayloadRepository @Inject constructor(
 
     fun rePositionDataV2(payloadDataCh4: Ch4PayloadJsonDTO): Ch4PayloadJsonDTO {
         // 判断是否进行位置重新计算,false 不向下进行
-        if (_methaneUseRealPosition.value != true) {
+        if (_methaneUseRealPosition.value != true || payloadDataCh4.alarmPositionSource == Ch4PayloadJsonDTO.UNAVAILABLE_POSITION) {
             return payloadDataCh4
         }
         // 获得记录的距离、 云台偏航角(北东坐标系)、俯仰角
@@ -2086,9 +2065,8 @@ class PayloadRepository @Inject constructor(
 
     /**
      * 新负载数据处理：飞机、负载姿态数据逻辑
-     * @Param rangeAttitudeList 一秒前内，所有的姿态数据
      */
-    private suspend fun attachAttitudeToPayloadRecord(payloadCh4Record: Ch4PayloadJsonDTO, rangeAttitudeList: List<FlightTmpStateDTO>, packetVersion: String) {
+    private fun attachAttitudeToPayloadRecord(payloadCh4Record: Ch4PayloadJsonDTO, packetVersion: String, fix: MethaneAlarmPosition?) {
         // 附加灵敏度数据 20251117
         payloadCh4Record.sl = ConstantUtil.sensitivity()
 
@@ -2100,8 +2078,7 @@ class PayloadRepository @Inject constructor(
         val sourceVersion = payloadCh4Record.baseList.get(0)
         payloadCh4Record.baseList[0] = packetVersion
 
-        // 经纬度替换
-        handleRecordLatLngReDefine(payloadCh4Record.baseList)
+        if (fix == null) handleRecordLatLngReDefine(payloadCh4Record.baseList) else fix.applyTo(payloadCh4Record)
 
         // 处理dcerror
         payloadCh4Record.dc?.let {
@@ -2122,7 +2099,7 @@ class PayloadRepository @Inject constructor(
         flightRepository.uavInfo.value.let {
             payloadCh4Record.windSpeed = it.windSpeed
             payloadCh4Record.windDirection = it.windDirection
-            if (payloadCh4Record.attitude?.isNotBlank() != true) {
+            if (fix == null && payloadCh4Record.attitude?.isNotBlank() != true) {
                 payloadCh4Record.attitudeList = mutableListOf(
                     it.yaw, it.pitch, it.roll,
                     it.gimbalYaw,
@@ -2133,84 +2110,6 @@ class PayloadRepository @Inject constructor(
 
         }
 
-        // 增加逻辑，判断当前数据是否包含异常甲烷值（没有清洗过的数据);如果包含，则重新计算去获取新的经纬度、姿态数据
-        checkCh4AlarmAndResetFlightData(payloadCh4Record,rangeAttitudeList)
-    }
-
-    /**
-     * 判断甲烷消息原始数据，如果有甲烷告警。则查询飞行数据临时数组找到更匹配的飞行数据/坐标数据，写入baselist attributeList
-     * 前提条件： 暂定每秒中获取的甲烷数据数量是10个
-     * @param rangeAttitudeList
-     */
-    suspend fun checkCh4AlarmAndResetFlightData(payloadCh4Record: Ch4PayloadJsonDTO,rangeAttitudeList:List<FlightTmpStateDTO>) {
-        // 甲烷数据数组的size 和 甲烷数据第一个非0索引位置；
-        val ch4ListSize = payloadCh4Record.ch4.size
-        var ch4FirstAlarmDataIndex: Int? = null
-        payloadCh4Record.ch4.forEachIndexed { index, d ->
-            if (d > 0) {
-                ch4FirstAlarmDataIndex = index
-            }
-        }
-        // 没有非0甲烷值，直接返回数据
-        if (ch4FirstAlarmDataIndex == null) {
-            return
-        }
-//        var compareFlighStateList: List<FlightTmpStateDTO>? = null
-//        try {
-//            compareFlighStateList = mutex.withLock {
-//                ConstantUtil.latestFlightState.flightTmpStateList.toList()
-//                    .filter {
-//                        it.recordTime >= payloadCh4Record.recordTimestamp!! - 1000 && it.recordTime <= payloadCh4Record.recordTimestamp!!
-//                    }
-//            }
-//        } catch (e: Exception) {
-//            compareFlighStateList = null
-//        }
-
-//        // 获得当前时间，前1秒内的坐标飞行数据
-//        val compareFlighStateList = app.baseInfoVM.flightStateFlowModel.flightTmpStateList.toList().filter{
-////                AppLog.i(this::class.simpleName, "checkCh4AlarmAndResetFlightData flightTmpStateList ${payloadCh4Record.recordTimestamp} ${it.recordTime} $it")
-//            it.recordTime >= payloadCh4Record.recordTimestamp!!-1000 && it.recordTime <= payloadCh4Record.recordTimestamp!!
-//        }.toList()
-        //如果空，保留原来的飞行数据
-        if (rangeAttitudeList.isEmpty()) {
-            return
-        }
-        // 计算甲烷位置对应的飞行数据位置
-        val attitudeIndex = (rangeAttitudeList.size * ch4FirstAlarmDataIndex.toDouble() / ch4ListSize).toInt()
-
-        var compareData = rangeAttitudeList.getOrElse(attitudeIndex) {
-            rangeAttitudeList.last()
-        }
-//        // 计算甲烷值所处的位置，使用这个位置去匹配时间点（）
-//        val indexSubPercent =
-//            if (ch4FirstAlarmDataIndex!! > 10) 0.0 else (10 - ch4FirstAlarmDataIndex!!).toDouble() / 10
-//        val compareTimestamp = payloadCh4Record.recordTimestamp!! - (1000 * indexSubPercent).toInt()
-//
-//        var compareData: FlightTmpStateDTO? = null
-//        rangeAttitudeList.forEach {
-//            if (it.recordTime >= compareTimestamp) {
-//                compareData = it
-//                return@forEach
-//            }
-//        }
-//        if (compareData == null) {
-//            compareData = rangeAttitudeList.last()
-//        }
-        // 使用坐标重新定义数据
-        compareData?.let {
-            payloadCh4Record.baseList.set(2, String.format(Locale.US, "%.6f", it.lon))
-            payloadCh4Record.baseList.set(3, String.format(Locale.US, "%.6f", it.lat))
-            payloadCh4Record.baseList.set(4, String.format(Locale.US, "%.2f", it.alt))
-
-            payloadCh4Record.baseList.set(5, String.format(Locale.US, "%.2f", it.yaw))
-            payloadCh4Record.baseList.set(6, String.format(Locale.US, "%.2f", it.gimbalYaw))
-            payloadCh4Record.baseList.set(11, String.format(Locale.US, "%.2f", it.gimbalPitch))
-            payloadCh4Record.baseList.set(12, String.format(Locale.US, "%.2f", it.gimbalRoll))
-            payloadCh4Record.baseList.set(13, String.format(Locale.US, "%.2f", it.velocityX))
-            payloadCh4Record.baseList.set(14, String.format(Locale.US, "%.2f", it.velocityY))
-            payloadCh4Record.baseList.set(15, String.format(Locale.US, "%.2f", it.velocityZ))
-        }
     }
 
     /**

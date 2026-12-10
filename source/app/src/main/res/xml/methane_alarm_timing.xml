@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<profiles>
+    <!-- Add a profile only after uniform sampling and end-of-frame timing have been verified.
+         Each profile has exact model and firmware attributes, and millisecond attributes
+         periodMs, latencyMs, jitterMs, maxPoseGapMs and maxPoseAgeMs. Use syncedDeviceClock
+         only for a verified Unix-millisecond final-sample timestamp in the payload's t field.
+         Unlisted combinations use the coordinates reported in the packet. -->
+</profiles>

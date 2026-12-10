@@ -13,6 +13,11 @@ data class MethaneHistoryCapture(val mode: MethaneCaptureMode, val staticVersion
         // Ground telemetry and history use the same filtered samples, even with no threshold configured.
         val rule = ruleAtReceipt ?: MethaneAdjustRuleDTO()
         rule.cleanSamples(packet)
+        return acceptsFilteredPacket(packet, rule)
+    }
+
+    internal fun acceptsFilteredPacket(packet: Ch4PayloadJsonDTO, rule: MethaneAdjustRuleDTO): Boolean {
+        if (mode == MethaneCaptureMode.FLIGHT) return true
         val threshold = rule.validRangeLeft ?: return false
         return threshold >= 0 && packet.cleanCh4.any { it.isFinite() && it > threshold }
     }

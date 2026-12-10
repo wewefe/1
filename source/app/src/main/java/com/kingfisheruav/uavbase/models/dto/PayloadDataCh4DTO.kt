@@ -146,12 +146,19 @@ data class Ch4PayloadJsonDTO(
     // 灵敏度等级：0高，1常规
     var sl:Int?=null,
 ) {
+    @Transient var deviceFrameTime: Long? = null
+    @Transient var alarmSampleIndex: Int? = null
+    @Transient var alarmPositionSource: String? = null
+
     // 增加伴生对象 companion object
     companion object {
+        const val UNAVAILABLE_POSITION = "unavailable"
+
         fun parseFromJson(payloadString: String?, allowSingleChannel: Boolean = false): Ch4PayloadJsonDTO? {
             try {
                 val payload = GsonSingleton.gson.fromJson(payloadString, Ch4PayloadJsonDTO::class.java)
                 // 定义时间
+                payload.deviceFrameTime = payload.t
                 payload.recordTimestamp = System.currentTimeMillis() / 1000 * 1000
                 payload.t = payload.recordTimestamp
                 payload.initialize()

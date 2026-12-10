@@ -190,12 +190,19 @@ val MIGRATION_29_30 = object : Migration(29, 30) {
     }
 }
 
+val MIGRATION_30_31 = object : Migration(30, 31) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL("ALTER TABLE methare_history_info ADD COLUMN alarm_sample_index INTEGER")
+        database.execSQL("ALTER TABLE methare_history_info ADD COLUMN alarm_position_source TEXT")
+    }
+}
+
 @Database(entities = [
     UserLoginDO::class,
     LiveConfigDO::class,
     WaylineDO::class, MessageRetryDO::class,ProjectUpdateDO::class,
     LocalMetharenDO::class,LocalMetharenHistoryDO::class, WaypointRecordDO::class,
-    MethaneHistoryAttitudeDO::class, PhotoGenerationReceipt::class], version = 30, exportSchema = false)
+    MethaneHistoryAttitudeDO::class, PhotoGenerationReceipt::class], version = 31, exportSchema = false)
 @TypeConverters(DateConverter::class)
 abstract class UavDatabase: RoomDatabase() {
 
@@ -243,6 +250,7 @@ abstract class UavDatabase: RoomDatabase() {
                     .addMigrations(MIGRATION_27_28)
                     .addMigrations(MIGRATION_28_29)
                     .addMigrations(MIGRATION_29_30)
+                    .addMigrations(MIGRATION_30_31)
 //                    .fallbackToDestructiveMigration()  // 移除此配置：否则版本号不匹配会直接删除数据库
                     .build()
                 INSTANCE = instance

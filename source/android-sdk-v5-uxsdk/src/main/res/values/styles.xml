@@ -32,7 +32,7 @@
         <item name="android:drawableTop">@drawable/uxsdk_flight_lens_symbol</item>
         <item name="android:drawableTint">@color/uxsdk_flight_tool_tint</item>
         <item name="android:textSize">10sp</item>
-        <item name="android:textColor">@color/uxsdk_white</item>
+        <item name="android:textColor">@color/uxsdk_flight_tool_tint</item>
         <item name="android:shadowColor">@color/uxsdk_black</item>
         <item name="android:shadowRadius">2</item>
     </style>

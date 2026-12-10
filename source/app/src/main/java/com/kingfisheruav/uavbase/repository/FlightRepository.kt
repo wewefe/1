@@ -1,7 +1,9 @@
 package com.kingfisheruav.uavbase.repository
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
+import dji.sdk.keyvalue.value.rtkmobilestation.RTKPositioningSolution
 import com.dji.wpmzsdk.common.utils.kml.GpsUtils
 import com.kingfisheruav.uavbase.db.entity.WaypointRecordDO
 import com.kingfisheruav.uavbase.models.dto.FlightStatusDTO
@@ -203,15 +205,12 @@ class FlightRepository @Inject constructor(
     val missionState: StateFlow<MissionStateDTO> = _missionState.asStateFlow()
 
     /**
-     * 存储过去几秒的临时飞行数据记录队列 LinkList, 最多100条；超出每次移除第一条。
+     * 每次飞控连接独立保存用于甲烷定位的短时姿态。
      */
-    val uavInfoCache = ConcurrentLinkedDeque<FlightTmpStateDTO>()
+    @Volatile internal var methanePoses = MethanePoseHistory()
+        private set
     private val aircraftOsdAttitudeCache = ConcurrentLinkedDeque<FlightTmpStateDTO>()
     private val lastAircraftOsdAttitudeSampleTime = AtomicLong(0L)
-    /**
-     * 飞行数据列表最大数据量（最大100条）
-     */
-    val FLIGHT_STATE_LIST_LIMIT = 200
 
     init {
         scope.launch{
@@ -253,20 +252,6 @@ class FlightRepository @Inject constructor(
         Log.d(TAG, "updateMissionState newState $newState")
         _missionState.value = newState
         return newState
-    }
-
-    /**
-     * 添加飞机姿态数据缓存列表（不超过限制的队列容量）
-     */
-    fun addUavInfoCache(flightState:FlightTmpStateDTO) {
-        uavInfoCache.addLast(flightState)
-        while(uavInfoCache.size > FLIGHT_STATE_LIST_LIMIT) {
-            uavInfoCache.removeFirst()
-        }
-    }
-
-    fun cleanUavInfoCache() {
-        uavInfoCache.clear()
     }
 
     fun consumeAircraftOsdAttitudeSamples(fromExclusive: Long, toInclusive: Long): List<FlightTmpStateDTO> {
@@ -341,6 +326,7 @@ class FlightRepository @Inject constructor(
     @Synchronized
     private fun updateFlightControllerConnection(connected: Boolean) {
         if (connected != _flightControllerConnection.value) {
+            methanePoses = MethanePoseHistory()
             val previous = historyFlightStateHolder
             val holder = if (connected) Any() else null
             synchronized(historyRecordPolicy) {
@@ -392,31 +378,6 @@ class FlightRepository @Inject constructor(
 
     }
 
-    fun triggerFlightTmpStateAdd(currentUavInfo: UavInfoDTO) {
-        val recordTime = System.currentTimeMillis()
-        sampleAircraftOsdAttitude(recordTime, currentUavInfo)
-        scope.launch{
-            addUavInfoCache(buildFlightTmpState(recordTime, currentUavInfo))
-//            ConstantUtil.latestFlightState.addFlightTmpStateList(
-//                FlightTmpStateDTO(System.currentTimeMillis(),
-//                    ConstantUtil.latestFlightState.flightStateDTO.lon,
-//                    ConstantUtil.latestFlightState.flightStateDTO.lat,
-//                    ConstantUtil.latestFlightState.flightStateDTO.alt,
-//                    yaw = ConstantUtil.latestFlightState.flightStateDTO.uavAttr.yaw,
-//                    roll = ConstantUtil.latestFlightState.flightStateDTO.uavAttr.roll,
-//                    pitch = ConstantUtil.latestFlightState.flightStateDTO.uavAttr.pitch,
-//                    velocityX = ConstantUtil.latestFlightState.flightStateDTO.uavAttr.velocityX,
-//                    velocityY = ConstantUtil.latestFlightState.flightStateDTO.uavAttr.velocityY,
-//                    velocityZ = ConstantUtil.latestFlightState.flightStateDTO.uavAttr.velocityZ,
-//                    gimbalRoll = ConstantUtil.latestFlightState.flightStateDTO.gimbalAttr.roll,
-//                    gimbalYaw = ConstantUtil.latestFlightState.flightStateDTO.gimbalAttr.yaw,
-//                    gimbalHeadingYaw = ConstantUtil.latestFlightState.flightStateDTO.gimbalAttr.headingYaw,
-//                    gimbalPitch = ConstantUtil.latestFlightState.flightStateDTO.gimbalAttr.pitch
-//                )
-//            )
-        }
-    }
-
     fun normalizeLatLon(positionData: Double, precision:Int = 6): Double {
         if (abs(positionData) <= 1e-7) {
             return 0.0
@@ -425,7 +386,8 @@ class FlightRepository @Inject constructor(
         }
     }
 
-    private fun switchGimbalAttitudeListener(productType: ProductType) {
+    private fun switchGimbalAttitudeListener(productType: ProductType, poses: MethanePoseHistory) {
+        if (poses !== methanePoses) return
         val newIndex = if (productType == ProductType.DJI_MATRICE_400) {
             ComponentIndexType.PORT_1
         } else {
@@ -440,12 +402,15 @@ class FlightRepository @Inject constructor(
             )
         }
         gimbalAttitudeIndex = newIndex
+        val revision = poses.bindGimbal(newIndex.value(), SystemClock.elapsedRealtime())
         KeyManager.getInstance().listen(
             KeyTools.createKey(GimbalKey.KeyGimbalAttitude, newIndex),
             flightStateHolder
         ) { _, attitude ->
+            val arrivedAt = SystemClock.elapsedRealtime()
             AppLog.d(TAG, "ListenKeyGimbalAttitude index=$newIndex attitude=$attitude")
             attitude ?: return@listen
+            if (poses !== methanePoses || revision != poses.generation) return@listen
 
             val newUavInfo = updateUavInfo {
                 copy(
@@ -454,7 +419,8 @@ class FlightRepository @Inject constructor(
                     gimbalRoll = normalizeLatLon(attitude.roll, 2),
                 )
             }
-            triggerFlightTmpStateAdd(newUavInfo)
+            poses.addGimbal(revision, buildFlightTmpState(arrivedAt, newUavInfo))
+            sampleAircraftOsdAttitude(System.currentTimeMillis(), newUavInfo)
         }
     }
 
@@ -462,6 +428,8 @@ class FlightRepository @Inject constructor(
      * 飞机上线后的监听器
      */
     fun startFlightStateRegister() {
+        val poses = methanePoses
+        gimbalAttitudeIndex = null
         // 初始化飞行数据版本
         initVersion()
 //        ConstantUtil.latestFlightState.initVersion()
@@ -484,7 +452,7 @@ class FlightRepository @Inject constructor(
             .listen(KeyTools.createKey(ProductKey.KeyProductType), flightStateHolder) { _, v1 ->
                 AppLog.i("ApplicationForegroundService", "KeyProductType $v1")
                 _productType.value = v1 ?: ProductType.UNKNOWN
-                switchGimbalAttitudeListener(_productType.value)
+                switchGimbalAttitudeListener(_productType.value, poses)
                 CrashReport.putUserData(context, "KeyProductType",v1?.toString())
             }
         KeyManager.getInstance()
@@ -608,6 +576,8 @@ class FlightRepository @Inject constructor(
         // 位置监听器
         KeyManager.getInstance().listen(KeyTools.createKey(FlightControllerKey.KeyAircraftLocation3D),
             flightStateHolder) { ov, nv ->
+            val arrivedAt = SystemClock.elapsedRealtime()
+            if (nv == null && _uavInfo.value.rtkState != "working") poses.invalidatePosition(arrivedAt)
             nv?.let {
                 val sourceUavInfo = _uavInfo.value
                 val sourceRtkState = sourceUavInfo.rtkState
@@ -646,7 +616,8 @@ class FlightRepository @Inject constructor(
                 _flightInfoMap.update{ oldMap ->
                     oldMap + flightInfoTmpMap
                 }
-                triggerFlightTmpStateAdd(newUavInfo)
+                poses.addPosition(buildFlightTmpState(arrivedAt, newUavInfo), newUavInfo.gpsState)
+                sampleAircraftOsdAttitude(System.currentTimeMillis(), newUavInfo)
 
 //                ConstantUtil.latestFlightState.flightStateDTO.havePositionInfo = true
 //                if (ConstantUtil.latestFlightState.flightStateDTO.rtkState.state == "working") {
@@ -694,6 +665,8 @@ class FlightRepository @Inject constructor(
 
         //rtk位置(开启rtk只使用rtk坐标，关闭rtk使用KeyAircraftLocation3D的坐标)
         RTKCenter.getInstance().addRTKLocationInfoListener(){
+            val arrivedAt = SystemClock.elapsedRealtime()
+            if (it?.real3DLocation == null && _uavInfo.value.rtkState == "working") poses.invalidatePosition(arrivedAt)
             it?.real3DLocation?.let{realLocation ->
                 val currentUavInfo = _uavInfo.value
                 if (currentUavInfo.rtkState != "working") {
@@ -723,7 +696,10 @@ class FlightRepository @Inject constructor(
                 _flightInfoMap.update{ oldMap ->
                     oldMap + flightInfoTmpMap
                 }
-                triggerFlightTmpStateAdd(newUavInfo)
+                val solution = it.rtkLocation?.positioningSolution
+                val valid = solution != null && solution != RTKPositioningSolution.NONE && solution != RTKPositioningSolution.UNKNOWN
+                poses.addPosition(buildFlightTmpState(arrivedAt, newUavInfo), valid)
+                sampleAircraftOsdAttitude(System.currentTimeMillis(), newUavInfo)
 
 //                if (currentUavInfo.rtkState == "working") {
 ////                    val realLocation = it.real3DLocation
@@ -980,6 +956,7 @@ class FlightRepository @Inject constructor(
         // 飞行器姿态监听
         KeyManager.getInstance().listen(KeyTools.createKey(FlightControllerKey.KeyAircraftAttitude),
             flightStateHolder) { ov, nv ->
+            val arrivedAt = SystemClock.elapsedRealtime()
             nv?.let {
                 val newUavInfo = updateUavInfo {
                     copy (
@@ -988,6 +965,7 @@ class FlightRepository @Inject constructor(
                         pitch = normalizeLatLon(nv.pitch,2)
                     )
                 }
+                poses.addAircraft(buildFlightTmpState(arrivedAt, newUavInfo))
                 sampleAircraftOsdAttitude(System.currentTimeMillis(), newUavInfo)
 //                ConstantUtil.latestFlightState.flightStateDTO.uavAttr.yaw = normalizeLatLon(nv.yaw, 2)
 //                ConstantUtil.latestFlightState.flightStateDTO.uavAttr.roll = normalizeLatLon(nv.roll,2)
@@ -1061,12 +1039,14 @@ class FlightRepository @Inject constructor(
         }
         KeyManager.getInstance().listen(KeyTools.createKey(FlightControllerKey.KeyGPSSignalLevel),
             flightStateHolder) { ov, nv ->
-            updateUavInfo {
+            val arrivedAt = SystemClock.elapsedRealtime()
+            val state = updateUavInfo {
                 copy(
                     gpsState = nv != null && nv != GPSSignalLevel.LEVEL_0
                             && nv != GPSSignalLevel.LEVEL_1 && nv != GPSSignalLevel.LEVEL_NONE
                 )
             }
+            if (!state.gpsState && state.rtkState != "working") poses.invalidatePosition(arrivedAt)
 //            ConstantUtil.latestFlightState.flightStateDTO.gpsState.state = nv != null && nv != GPSSignalLevel.LEVEL_0
 //                    && nv != GPSSignalLevel.LEVEL_1 && nv != GPSSignalLevel.LEVEL_NONE
         }
@@ -1427,6 +1407,7 @@ class FlightRepository @Inject constructor(
             currentUavInfo.lon,
             currentUavInfo.lat,
             currentUavInfo.alt,
+            takeOffAlt = currentUavInfo.takeOffAlt,
             yaw = currentUavInfo.yaw,
             roll = currentUavInfo.roll,
             pitch = currentUavInfo.pitch,

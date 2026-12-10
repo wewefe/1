@@ -153,4 +153,9 @@ data class LocalMetharenDO(
     @ColumnInfo("packet_version_key")
     val packetVersionKey: String? = null,
 
+    @ColumnInfo("alarm_sample_index")
+    val alarmSampleIndex: Int? = null,
+    @ColumnInfo("alarm_position_source")
+    val alarmPositionSource: String? = null,
+
 )

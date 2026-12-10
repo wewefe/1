@@ -2459,7 +2459,8 @@ class PayloadInfoVm @Inject constructor(
                 oneData.cd?.toDouble() ?: 0.0,
                 oneData.alt ?: 0.0,
                 oneData.gpsAlt ?: 0.0,
-                if (methaneUseRealPosition.value == true) "${oneData.realLat},${oneData.realLon}" else "${oneData.lat},${oneData.lon}",
+                if (oneData.alarmPositionSource == Ch4PayloadJsonDTO.UNAVAILABLE_POSITION) "—"
+                else if (methaneUseRealPosition.value == true) "${oneData.realLat},${oneData.realLon}" else "${oneData.lat},${oneData.lon}",
                 "",
                 null
             )

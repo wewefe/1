@@ -30,7 +30,7 @@ class PhotoRollbackRoundTripTest {
                 store.register(receipt, "test")
                 store.receipts.finishLocal(receipt.key)
             }
-            assertEquals(30, db.openHelper.readableDatabase.version)
+            assertEquals(31, db.openHelper.readableDatabase.version)
             assertEquals("roundtrip.jpg", db.messageRetryDao().waitHandleMediaData(listOf(0, 2)).single().fileNameList)
             assertEquals(if (phase == "rollback") 0 else 1, store.rangeOverview(0).second.generated)
             assertEquals("local_only", store.receipts.get("test-file")?.status)

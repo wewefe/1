@@ -30,8 +30,8 @@ internal val FlightToolWidth = 54.dp
 internal fun Modifier.flightButtonShade() = drawWithCache {
     val radius = size.minDimension / 2f
     val brush = Brush.radialGradient(
-        0f to Color(0xF0101922), 0.42f to Color(0xE0101922),
-        0.75f to Color(0x84101922), 1f to Color.Transparent,
+        0f to Color(0xF2101922), 0.42f to Color(0xE5101922),
+        0.75f to Color(0x90101922), 1f to Color.Transparent,
         radius = radius.coerceAtLeast(1f)
     )
     onDrawBehind { drawCircle(brush, radius) }
@@ -48,6 +48,11 @@ internal fun FlightToolButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val contentColor = when {
+        pressed || active -> FlightOrange
+        enabled -> Color.White
+        else -> Color.LightGray
+    }
     Column(
         Modifier.size(FlightToolWidth, FlightActionHeight).flightButtonShade()
             .clickable(interactionSource = interaction, indication = null, enabled = enabled,
@@ -56,14 +61,8 @@ internal fun FlightToolButton(
         verticalArrangement = Arrangement.Center
     ) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(if (originalIconColors) 27.dp else 21.dp),
-            tint = when {
-                pressed -> FlightOrange
-                originalIconColors -> Color.Unspecified
-                active -> FlightOrange
-                enabled -> Color.White
-                else -> Color.LightGray
-            })
-        Text(label, color = if (enabled) Color.White else Color.LightGray,
+            tint = if (originalIconColors && !pressed && !active) Color.Unspecified else contentColor)
+        Text(label, color = contentColor,
             fontSize = 10.sp, lineHeight = 11.sp, maxLines = 2, textAlign = TextAlign.Center)
     }
 }

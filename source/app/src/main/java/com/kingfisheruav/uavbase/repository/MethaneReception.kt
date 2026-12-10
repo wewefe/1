@@ -131,16 +131,26 @@ internal class MethaneReception(val startedAt: Long) {
 internal class MethaneFrameBuffer {
     private val partial = StringBuilder()
 
+    private var firstFragmentAt = 0L
+    var frameSpanMs = 0L
+        private set
+
     fun reset() = partial.clear()
 
-    fun append(chunk: String, consume: (String) -> Unit) {
+    fun append(chunk: String, consume: (String) -> Unit) = append(chunk, 0L, consume)
+
+    fun append(chunk: String, receivedAt: Long, consume: (String) -> Unit) {
         for (c in chunk) {
-            if (c == '{') partial.clear()
+            if (c == '{') {
+                partial.clear()
+                firstFragmentAt = receivedAt
+            }
             if (partial.isEmpty() && c != '{') continue
             partial.append(c)
             if (c == '}') {
                 val frame = partial.toString()
                 partial.clear()
+                frameSpanMs = (receivedAt - firstFragmentAt).coerceAtLeast(0)
                 consume(frame)
             } else if (partial.length >= 65536) {
                 partial.clear()

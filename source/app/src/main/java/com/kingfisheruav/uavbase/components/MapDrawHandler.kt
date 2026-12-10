@@ -11,6 +11,7 @@ import com.kingfisheruav.uavbase.R
 import com.kingfisheruav.uavbase.db.entity.LocalMetharenDO
 import com.kingfisheruav.uavbase.db.entity.LocalMetharenHistoryDO
 import com.kingfisheruav.uavbase.models.PayloadInfoVm
+import com.kingfisheruav.uavbase.models.dto.Ch4PayloadJsonDTO
 import com.kingfisheruav.uavbase.models.dto.GeoLngLatDTO
 import com.kingfisheruav.uavbase.models.dto.MapTileDTO
 import com.kingfisheruav.uavbase.models.dto.WaylineDTO
@@ -271,6 +272,7 @@ fun drawHistoryToMap(
                 var oneLon = if(useRealPosition) it.realLon else it.lon
 
                 if (oneLat == null || oneLon == null || (oneLat == 0.0 && oneLon == 0.0)) {
+                    if (it.isAlarm == true && it.alarmPositionSource == Ch4PayloadJsonDTO.UNAVAILABLE_POSITION) alarmNum++
                     continue
                 }
                 lineData.add(DJILatLng(it.lat!!, it.lon!!))

@@ -28,6 +28,20 @@ internal class MethaneSubscriptions<Index : Any>(
         lateinit var dataListener: PayloadDataListener
         var previousBytes: ByteArray? = null
         var previousAt = 0L
+        var receivedAt = 0L
+        var receivedWallTime = 0L
+        var positionBinding = 0L
+        var positionModel: Pair<String, String>? = null
+            private set
+        private var positionSerial: String? = null
+
+        fun updatePositionIdentity(model: Pair<String, String>?, serial: String?) {
+            if (positionModel != model || positionSerial != serial) {
+                positionBinding++
+                positionModel = model
+                positionSerial = serial
+            }
+        }
         var online = false
         var reportedName: String? = null
         internal var keyListener: PayloadDataListener? = null
@@ -84,6 +98,7 @@ internal class MethaneSubscriptions<Index : Any>(
                 manager.init()
                 manager.removePayloadDataListener(port.dataListener)
                 port.fragments.reset()
+                port.positionBinding++
                 port.dataListener = newDataListener(port)
                 manager.addPayloadDataListener(port.dataListener)
             } catch (e: Exception) {
@@ -116,6 +131,8 @@ internal class MethaneSubscriptions<Index : Any>(
                     if (info.isConnected && !port.online) {
                         LogUtil.recordLog("payload_online session=$session port=$index model=${info.payloadProductName} firmware=${info.firmwareVersion}")
                     }
+                    val model = if (info.isConnected) info.payloadProductName.orEmpty() to info.firmwareVersion.orEmpty() else null
+                    port.updatePositionIdentity(model, if (info.isConnected) info.serialNumber else null)
                     port.online = info.isConnected
                     basicInfo(index, info, replay)
                     replay = false
@@ -148,6 +165,8 @@ internal class MethaneSubscriptions<Index : Any>(
         lateinit var listener: PayloadDataListener
         listener = PayloadDataListener { bytes ->
             if (bytes.isEmpty()) return@PayloadDataListener
+            val receivedAt = elapsed()
+            val receivedWallTime = System.currentTimeMillis()
             val data = bytes.copyOf()
             scope.launch(dispatcher) {
                 if (!isCurrent() || ports[index] !== port) return@launch
@@ -166,6 +185,8 @@ internal class MethaneSubscriptions<Index : Any>(
                 if (now - port.previousAt < 50 && port.previousBytes?.contentEquals(data) == true) return@launch
                 port.previousAt = now
                 port.previousBytes = data
+                port.receivedAt = receivedAt
+                port.receivedWallTime = receivedWallTime
                 runCatching { receive(port, data) }.onFailure { AppLog.e(TAG, "payload receive failed index=$index", it) }
             }
         }

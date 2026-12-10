@@ -181,6 +181,8 @@ class PayloadService @Inject constructor(private val uavDatabase: UavDatabase) {
             dataId = localDataId,
             versionKey = staticVersion ?: packetVersion,
             packetVersionKey = if (staticVersion != null) packetVersion else null,
+            alarmSampleIndex = payloadDataCh4.alarmSampleIndex,
+            alarmPositionSource = payloadDataCh4.alarmPositionSource,
             orderId = payloadDataCh4.baseList.getOrElse(1, { "0" }).toInt(),
             createTime = Date(payloadDataCh4.recordTimestamp!!),
             dc = payloadDataCh4.dc,
@@ -209,11 +211,9 @@ class PayloadService @Inject constructor(private val uavDatabase: UavDatabase) {
         payloadDataCh4.sourceVersion?.let{
             localMetharenDO.sourceVersion = it
         }
-        payloadDataCh4.baseList.getOrNull(3)?.let{
-            localMetharenDO.lat = it.toDouble()
-        }
-        payloadDataCh4.baseList.getOrNull(2)?.let{
-            localMetharenDO.lon = it.toDouble()
+        if (payloadDataCh4.alarmPositionSource != Ch4PayloadJsonDTO.UNAVAILABLE_POSITION) {
+            localMetharenDO.lat = payloadDataCh4.baseList.getOrNull(3)?.toDouble()
+            localMetharenDO.lon = payloadDataCh4.baseList.getOrNull(2)?.toDouble()
         }
         payloadDataCh4.baseList.getOrNull(4)?.let{
             localMetharenDO.alt = it.toDouble()
@@ -311,11 +311,18 @@ class PayloadService @Inject constructor(private val uavDatabase: UavDatabase) {
             recordTimestamp = localMethaneDO.createTime.time,
             cd = localMethaneDO.sourceCd!!.map{it.toInt()}.toMutableList(),
             ch4 = localMethaneDO.sourceCh4!!.map{it.toDouble()}.toMutableList(),
-            attitude = localMethaneDO.sourceAttitude, sourceVersion = localMethaneDO.sourceVersion,
+            attitude = localMethaneDO.sourceAttitude?.takeIf { it.isNotBlank() }, sourceVersion = localMethaneDO.sourceVersion,
             fileList = localMethaneDO.sourceFile,
             dc = localMethaneDO.dc, err = localMethaneDO.err, snr = localMethaneDO.snr,
             temp = localMethaneDO.temp?.toDouble(), ver =localMethaneDO.ver, windSpeed = localMethaneDO.windSpeed,
-            windDirection = localMethaneDO.windDirection).initialize()
+            windDirection = localMethaneDO.windDirection).initialize().also {
+                it.alarmSampleIndex = localMethaneDO.alarmSampleIndex
+                it.alarmPositionSource = localMethaneDO.alarmPositionSource
+                if (it.alarmPositionSource == Ch4PayloadJsonDTO.UNAVAILABLE_POSITION) {
+                    it.mapLat = null
+                    it.mapLon = null
+                }
+            }
     }
 
 //    // 作废

@@ -8,6 +8,7 @@ import com.kingfisheruav.uavbase.db.MIGRATION_28_29
 import com.kingfisheruav.uavbase.db.UavDatabase
 import com.kingfisheruav.uavbase.models.dto.MethaneAdjustRuleDTO
 import com.kingfisheruav.uavbase.models.dto.Ch4PayloadJsonDTO
+import com.kingfisheruav.uavbase.repository.MethaneAlarmPosition
 import com.kingfisheruav.uavbase.services.PayloadService
 import dji.v5.ux.util.SharedPreferencesManager
 import kotlinx.coroutines.flow.first
@@ -117,6 +118,38 @@ class MethaneHistoryCaptureTest {
         } finally {
             db.close()
         }
+    }
+
+    @Test fun alarmCoordinatesAndOriginalSampleIndexSurviveWireAndHistoryRoundTrips() = runBlocking {
+        SharedPreferencesManager.init(context)
+        val db = Room.inMemoryDatabaseBuilder(context, UavDatabase::class.java).build()
+        try {
+            val service = PayloadService(db)
+            for ((order, point) in listOf("113,22", "0,0").withIndex()) {
+                val packet = Ch4PayloadJsonDTO(base = "wire,$order,$point,50",
+                    attitude = "10,0,0,15,-75,0", ch4 = mutableListOf(5.0, 230.0, 240.0, 250.0, 5.0),
+                    cd = MutableList(5) { 20 }, recordTimestamp = 1000L, isAlarm = true).initialize()
+                MethaneAlarmPosition.fromPacket(packet, 1).applyTo(packet)
+                val wire = Ch4PayloadJsonDTO.parseFromJson(packet.formatToJson())!!
+                assertEquals(packet.baseList, wire.baseList)
+                assertEquals(packet.attitudeList, wire.attitudeList)
+                assertEquals(wire.attitudeList[3], wire.baseList[6].toDouble(), 0.0)
+                assertEquals(wire.attitudeList[4], wire.baseList[11].toDouble(), 0.0)
+                service.savePayloadDataToDB(service.parseToLocalMethaneV2(packet), MethaneCaptureMode.FLIGHT)
+                val saved = service.getHistoryData("device", "wire", order.toString())!!
+                assertEquals(250f, saved.ch4)
+                assertEquals(true, saved.isAlarm)
+                assertEquals(packet.mapLon, saved.lon)
+                assertEquals(packet.mapLat, saved.lat)
+                val restored = service.transToDTO(saved)
+                MethaneAdjustRuleDTO(validRangeLeft = 300).cleanSamples(restored)
+                assertEquals(1, restored.alarmSampleIndex)
+                assertEquals(packet.alarmPositionSource, restored.alarmPositionSource)
+                assertEquals(packet.mapLon, restored.mapLon)
+                assertEquals(packet.mapLat, restored.mapLat)
+                assertEquals(packet.attitudeList, restored.attitudeList)
+            }
+        } finally { db.close() }
     }
 
     @Test fun migrationOnlyLabelsDocumentedFlights() {

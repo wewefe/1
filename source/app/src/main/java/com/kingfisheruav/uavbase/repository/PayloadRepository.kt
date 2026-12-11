@@ -2444,15 +2444,13 @@ class PayloadRepository @Inject constructor(
         runtimeState.markListenerStopped()
     }
 
-    /**
-     * 进程退出前停止 PSDK 回调和本仓库创建的所有协程。
-     * 后台运行时不能调用，后台上传依赖该 Scope 持续接收负载数据。
-     */
-    fun shutdownForAppExit() {
+    /** Pilot 会话与项目遥测服务都已结束时，释放共享订阅。 */
+    @Synchronized
+    internal fun stopRuntime() {
         stopPayloadListener()
         scope.cancel()
         runtimeState.markRuntimeStopped()
-        AppLog.i(TAG, "payload repository shutdown for app exit")
+        AppLog.i(TAG, "payload runtime stopped")
     }
 
     fun getPayloadName(componentIndexType: ComponentIndexType?): String {

@@ -58,6 +58,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.launch
 import java.util.Locale
 import java.text.DecimalFormat
@@ -129,6 +130,10 @@ class MsdkRepository @Inject constructor(
     private var nextPilotSession = 0L
     private val _pilotSession = MutableStateFlow(0L)
     val pilotSession = _pilotSession.asStateFlow()
+    private val projectTelemetryActive = MutableStateFlow(false)
+    internal val payloadRuntimeRequired = combine(pilotSession, projectTelemetryActive) { session, telemetry ->
+        session != 0L || telemetry
+    }.distinctUntilChanged().dropWhile { !it }
 
     internal fun hasAffectedPilotVideoService(): Boolean = try {
         context.packageManager.getPackageInfo("com.dji.industry.pilot", 0).versionName == "root-develop-40135"
@@ -361,14 +366,11 @@ class MsdkRepository @Inject constructor(
     }
 
     fun onProjectTelemetryStarted() {
-        checkAndRegisterSDK()
+        projectTelemetryActive.value = true
     }
 
     fun onProjectTelemetryStopped() {
-        registerRetryJob?.cancel()
-        registerRetryJob = null
-        setRegisterState(false)
-        stopListener()
+        projectTelemetryActive.value = false
     }
 
     /**
@@ -496,6 +498,9 @@ class MsdkRepository @Inject constructor(
             _pilotSession.value = ++nextPilotSession
         } else if (state != ServerState.CONNECTED) {
             _pilotSession.value = 0L
+        }
+        if (_pilotServerState.value != state) {
+            LogUtil.recordLog("pilot_link state=$state session=${_pilotSession.value} pid=${android.os.Process.myPid()}")
         }
         _pilotServerState.value = state
         _pilotConnected.value = state == ServerState.CONNECTED

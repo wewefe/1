@@ -298,7 +298,7 @@ object ConstantUtil {
      * 消息通道常量
      */
     val NOTIFICATION_CHANNEL_ID = "ZK60001"
-    val NOTIFICATION_CHANNEL_NAME = "Ch4 Assistant Channel"
+    val NOTIFICATION_CHANNEL_NAME = "CH4 Assistant Channel"
 
     /**
      * 负载索引 2 云台位置索引

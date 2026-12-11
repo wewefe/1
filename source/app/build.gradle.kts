@@ -77,8 +77,8 @@ android {
         applicationId = "com.kingfisheruav.uavbase"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "2.0.5"
+        versionCode = 2
+        versionName = "2.0.6"
         buildConfigField("boolean", "PREVIEW_AUTO_RECOVERY",
             providers.gradleProperty("previewAutoRecovery").orElse("true").get().toBooleanStrict().toString())
         buildConfigField("String", "PREVIEW_SDK_ARTIFACT", "\"$aircraftDependency\"")

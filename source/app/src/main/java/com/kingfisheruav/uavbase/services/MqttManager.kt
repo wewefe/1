@@ -255,7 +255,8 @@ class MqttManager @Inject constructor(
     fun createNotification(context: Context): NotificationCompat.Builder {
         val channelId = NOTIFICATION_CHANNEL_ID
         val channelName = NOTIFICATION_CHANNEL_NAME
-        val notificationText = "Ch4 Assistant is running"
+        val appName = context.getString(R.string.app_name_label)
+        val notificationText = "$appName is running"
 
         // 创建通知渠道
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -274,7 +275,7 @@ class MqttManager @Inject constructor(
 
         // 创建通知
         val builder = NotificationCompat.Builder(context, channelId)
-            .setContentTitle("Ch4 Assistant")
+            .setContentTitle(appName)
             .setContentText(notificationText)
             .setSmallIcon(R.drawable.uav_icon_v3) // 设置通知图标
             .setPriority(NotificationCompat.PRIORITY_DEFAULT) // 设置通知优先级

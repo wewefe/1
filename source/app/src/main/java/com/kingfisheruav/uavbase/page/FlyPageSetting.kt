@@ -85,6 +85,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -92,6 +93,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -155,6 +157,7 @@ import dji.v5.common.error.IDJIError
 import dji.v5.manager.KeyManager
 import dji.v5.manager.aircraft.payload.PayloadCenter
 import dji.v5.manager.aircraft.payload.PayloadIndexType
+import dji.v5.manager.aircraft.payload.data.PayloadWidgetInfo
 import dji.v5.manager.aircraft.payload.widget.PayloadWidget
 import dji.v5.manager.datacenter.camera.CameraStreamManager
 import dji.v5.manager.datacenter.livestream.LiveStreamType
@@ -6023,6 +6026,29 @@ private fun SettingContentPsdk(showWindowSettings: Boolean, openWindowSettings: 
                         }
 
 
+                    } else if (item.widgetType == WidgetType.INPUT && isPayloadDistanceName(item.widgetName)) {
+                        val session = payloadVm.windowConnection.collectAsStateWithLifecycle().value
+                        val name = item.widgetName
+                        val index = item.widgetIndex
+                        val port = session?.port
+                        key(session, index, name) {
+                            PayloadDistanceInput(
+                                hint = transWidgetItemName(item.hintMessage),
+                                reported = item.widgetValue,
+                                readback = payloadWidgetInfo,
+                                enabled = port != null && port == psdkCurrentType && port == ch4Payload?.payloadIndexType,
+                                submit = { value ->
+                                    val current = payloadVm.windowWidgets.value[port]?.configInterfaceWidgetList
+                                        ?.firstOrNull { it.widgetIndex == index && it.widgetType == WidgetType.INPUT && it.widgetName == name }
+                                    if (port != null && current != null && flyVm.showRightSidebar.value == true &&
+                                        payloadVm.windowConnection.value == session && payloadVm.psdkCurrentType.value == port &&
+                                        baseInfoVM.ch4Payload.value?.payloadIndexType == port) {
+                                        payloadVm.setPayloadWidgetValue(current, value)
+                                        true
+                                    } else false
+                                }
+                            )
+                        }
                     } else if (item.widgetType == WidgetType.INPUT) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
@@ -6205,6 +6231,73 @@ private fun SettingContentPsdk(showWindowSettings: Boolean, openWindowSettings: 
 
 }
 
+
+private fun isPayloadDistanceName(name: String) = when (name.trim().lowercase()) {
+    "飞行高度", "地面直径", "uav altitude", "flight altitude", "ground diameter", "diameter of ground" -> true
+    else -> false
+}
+
+@Composable
+internal fun PayloadDistanceInput(
+    hint: String, reported: Int, enabled: Boolean, readback: PayloadWidgetInfo? = null, submit: (Int) -> Boolean
+) {
+    val focusManager = LocalFocusManager.current
+    val latestReported by rememberUpdatedState(reported)
+    val latestSubmit by rememberUpdatedState(submit)
+    var focused by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf<String?>(null) }
+    var dirty by remember { mutableStateOf(false) }
+    var lastSent by remember { mutableStateOf<Int?>(null) }
+
+    // Until the next device report, a second edit must compare against the value just sent.
+    LaunchedEffect(readback, reported) {
+        lastSent = null
+    }
+    // A failed SDK write may never trigger a readback. Make the last reported value editable again.
+    LaunchedEffect(lastSent) {
+        if (lastSent != null) {
+            delay(5_000)
+            lastSent = null
+        }
+    }
+    // A new readback may arrive between keystrokes. Only the user's edit schedules a write.
+    LaunchedEffect(draft, focused, enabled) {
+        val text = draft ?: return@LaunchedEffect
+        if (enabled && dirty) {
+            if (focused) delay(500)
+            if (draft != text) return@LaunchedEffect
+            val value = text.toIntOrNull()
+            if (value != null && value != (lastSent ?: latestReported) && latestSubmit(value)) {
+                lastSent = value
+            }
+            dirty = false
+        }
+        if (!focused || !enabled) {
+            draft = null
+            dirty = false
+            if (!enabled || text.toIntOrNull() == null) lastSent = null
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(hint, color = Color.White)
+        OutlinedTextField(
+            modifier = Modifier.widthIn(100.dp, 150.dp).onFocusChanged { focused = it.isFocused },
+            value = draft ?: (lastSent ?: reported).toString(),
+            onValueChange = {
+                draft = it
+                dirty = true
+            },
+            enabled = enabled,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White
+            ),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() })
+        )
+    }
+}
 
 fun renderWidgetHintMsg(widget: PayloadWidget):String? {
     if (widget.widgetName == "灵敏度" || widget.widgetName.lowercase() == "sensitivity") {

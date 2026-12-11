@@ -1,0 +1,637 @@
+{
+  "date": "2026-12-11",
+  "controller": "DJI RC Plus 2",
+  "androidApi": 30,
+  "pilot": "root-develop-40135",
+  "sdk": "5.21.0",
+  "baselineSha256": "9F2E003579964A8D92D8739374759CD15F64274BA0A3DB1370E973D159D3F5EF",
+  "fixedSha256": "9B26F13FB1FAAE7731A46238259540D422ADE24D90F071CC0654B550288DFA68",
+  "switchRounds": [
+    {
+      "build": "baseline",
+      "scenario": "cold",
+      "round": 1,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796951734.182",
+      "mainPidBefore": null,
+      "mainPidAfter": "19059",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 738,
+      "dualSampleMs": 6144,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [
+        "12-11 09:15:34.441  1444  1781 I am_proc_start: [0,19059,10135,com.kingfisheruav.uavbase.v3,service,{com.kingfisheruav.uavbase.v3/dji.open.pilot.client.ClientService}]"
+      ],
+      "deviceLog": [
+        "2026-12-11 09:15:34.554 +0800 elapsed_ms=498581 app_start version=2.0.6 pid=19059",
+        "2026-12-11 09:15:36.566 +0800 elapsed_ms=500593 methane_session_start session=1 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:15:40.326 +0800 elapsed_ms=504353 methane_first_dual_sample session=1 port=PORT_1 elapsed=3755",
+        "2026-12-11 09:15:40.331 +0800 elapsed_ms=504358 methane_first_render session=1 elapsedRealtime=504354 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "baseline",
+      "scenario": "cold",
+      "round": 2,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796951746.676",
+      "mainPidBefore": null,
+      "mainPidAfter": "19720",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 735,
+      "dualSampleMs": 6051,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [
+        "12-11 09:15:46.943  1444  1781 I am_proc_start: [0,19720,10135,com.kingfisheruav.uavbase.v3,service,{com.kingfisheruav.uavbase.v3/dji.open.pilot.client.ClientService}]"
+      ],
+      "deviceLog": [
+        "2026-12-11 09:15:47.060 +0800 elapsed_ms=511087 app_start version=2.0.6 pid=19720",
+        "2026-12-11 09:15:49.279 +0800 elapsed_ms=513306 methane_session_start session=1 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:15:52.727 +0800 elapsed_ms=516754 methane_first_dual_sample session=1 port=PORT_1 elapsed=3443",
+        "2026-12-11 09:15:52.730 +0800 elapsed_ms=516756 methane_first_render session=1 elapsedRealtime=516755 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "baseline",
+      "scenario": "cold",
+      "round": 3,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796951758.998",
+      "mainPidBefore": null,
+      "mainPidAfter": "20344",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 735,
+      "dualSampleMs": 5833,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [
+        "12-11 09:15:59.269  1444  1781 I am_proc_start: [0,20344,10135,com.kingfisheruav.uavbase.v3,service,{com.kingfisheruav.uavbase.v3/dji.open.pilot.client.ClientService}]"
+      ],
+      "deviceLog": [
+        "2026-12-11 09:15:59.393 +0800 elapsed_ms=523420 app_start version=2.0.6 pid=20344",
+        "2026-12-11 09:16:01.384 +0800 elapsed_ms=525411 methane_session_start session=1 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:16:04.831 +0800 elapsed_ms=528858 methane_first_dual_sample session=1 port=PORT_1 elapsed=3440",
+        "2026-12-11 09:16:04.838 +0800 elapsed_ms=528865 methane_first_render session=1 elapsedRealtime=528862 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "baseline",
+      "scenario": "cold",
+      "round": 4,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796951770.806",
+      "mainPidBefore": null,
+      "mainPidAfter": "20956",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 719,
+      "dualSampleMs": 6599,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [
+        "12-11 09:16:11.074  1444  1781 I am_proc_start: [0,20956,10135,com.kingfisheruav.uavbase.v3,service,{com.kingfisheruav.uavbase.v3/dji.open.pilot.client.ClientService}]"
+      ],
+      "deviceLog": [
+        "2026-12-11 09:16:11.188 +0800 elapsed_ms=535214 app_start version=2.0.6 pid=20956",
+        "2026-12-11 09:16:13.203 +0800 elapsed_ms=537229 methane_session_start session=1 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:16:17.405 +0800 elapsed_ms=541431 methane_first_dual_sample session=1 port=PORT_1 elapsed=4193",
+        "2026-12-11 09:16:17.411 +0800 elapsed_ms=541437 methane_first_render session=1 elapsedRealtime=541434 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "baseline",
+      "scenario": "cold",
+      "round": 5,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796951783.227",
+      "mainPidBefore": null,
+      "mainPidAfter": "21604",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 733,
+      "dualSampleMs": 3403,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [
+        "12-11 09:16:23.483  1444  1781 I am_proc_start: [0,21604,10135,com.kingfisheruav.uavbase.v3,service,{com.kingfisheruav.uavbase.v3/dji.open.pilot.client.ClientService}]"
+      ],
+      "deviceLog": [
+        "2026-12-11 09:16:23.586 +0800 elapsed_ms=547612 app_start version=2.0.6 pid=21604",
+        "2026-12-11 09:16:25.579 +0800 elapsed_ms=549606 methane_session_start session=1 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:16:26.630 +0800 elapsed_ms=550657 methane_first_dual_sample session=1 port=PORT_1 elapsed=1043",
+        "2026-12-11 09:16:26.633 +0800 elapsed_ms=550660 methane_first_render session=1 elapsedRealtime=550658 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "baseline",
+      "scenario": "warm",
+      "round": 1,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796951793.759",
+      "mainPidBefore": "21604",
+      "mainPidAfter": "21604",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 718,
+      "dualSampleMs": 1638,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [],
+      "deviceLog": [
+        "2026-12-11 09:16:34.087 +0800 elapsed_ms=558114 methane_session_start session=2 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:16:35.397 +0800 elapsed_ms=559424 methane_first_dual_sample session=2 port=PORT_1 elapsed=1303",
+        "2026-12-11 09:16:35.403 +0800 elapsed_ms=559430 methane_first_render session=2 elapsedRealtime=559426 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "baseline",
+      "scenario": "warm",
+      "round": 2,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796951801.295",
+      "mainPidBefore": "21604",
+      "mainPidAfter": "21604",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 748,
+      "dualSampleMs": 1787,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [],
+      "deviceLog": [
+        "2026-12-11 09:16:41.616 +0800 elapsed_ms=565643 methane_session_start session=3 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:16:43.082 +0800 elapsed_ms=567109 methane_first_dual_sample session=3 port=PORT_1 elapsed=1443",
+        "2026-12-11 09:16:43.084 +0800 elapsed_ms=567111 methane_first_render session=3 elapsedRealtime=567109 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "baseline",
+      "scenario": "warm",
+      "round": 3,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796951808.825",
+      "mainPidBefore": "21604",
+      "mainPidAfter": "21604",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 752,
+      "dualSampleMs": 1438,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [],
+      "deviceLog": [
+        "2026-12-11 09:16:49.172 +0800 elapsed_ms=573199 methane_session_start session=4 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:16:50.263 +0800 elapsed_ms=574290 methane_first_dual_sample session=4 port=PORT_1 elapsed=1083",
+        "2026-12-11 09:16:50.265 +0800 elapsed_ms=574292 methane_first_render session=4 elapsedRealtime=574290 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "baseline",
+      "scenario": "warm",
+      "round": 4,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796951815.751",
+      "mainPidBefore": "21604",
+      "mainPidAfter": "21604",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 731,
+      "dualSampleMs": 1285,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [],
+      "deviceLog": [
+        "2026-12-11 09:16:56.073 +0800 elapsed_ms=580100 methane_session_start session=5 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:16:57.036 +0800 elapsed_ms=581063 methane_first_dual_sample session=5 port=PORT_1 elapsed=945",
+        "2026-12-11 09:16:57.038 +0800 elapsed_ms=581065 methane_first_render session=5 elapsedRealtime=581063 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "baseline",
+      "scenario": "warm",
+      "round": 5,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796951822.656",
+      "mainPidBefore": "21604",
+      "mainPidAfter": "21604",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 738,
+      "dualSampleMs": 1064,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [],
+      "deviceLog": [
+        "2026-12-11 09:17:02.984 +0800 elapsed_ms=587011 methane_session_start session=6 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:17:03.720 +0800 elapsed_ms=587747 methane_first_dual_sample session=6 port=PORT_1 elapsed=729",
+        "2026-12-11 09:17:03.721 +0800 elapsed_ms=587748 methane_first_render session=6 elapsedRealtime=587747 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "baseline",
+      "scenario": "stopped",
+      "round": 1,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796952187.060",
+      "mainPidBefore": null,
+      "mainPidAfter": "32755",
+      "packageStoppedBefore": true,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 804,
+      "dualSampleMs": 6040,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [
+        "12-11 09:23:07.365  1444  1781 I am_proc_start: [0,32755,10135,com.kingfisheruav.uavbase.v3,service,{com.kingfisheruav.uavbase.v3/dji.open.pilot.client.ClientService}]"
+      ],
+      "deviceLog": [
+        "2026-12-11 09:23:07.483 +0800 elapsed_ms=951510 app_start version=2.0.6 pid=32755",
+        "2026-12-11 09:23:09.688 +0800 elapsed_ms=953714 methane_session_start session=1 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:23:13.100 +0800 elapsed_ms=957127 methane_first_dual_sample session=1 port=PORT_1 elapsed=3407",
+        "2026-12-11 09:23:13.107 +0800 elapsed_ms=957134 methane_first_render session=1 elapsedRealtime=957129 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "fixed",
+      "scenario": "cold",
+      "round": 1,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796952566.938",
+      "mainPidBefore": null,
+      "mainPidAfter": "11836",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 779,
+      "dualSampleMs": 2828,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [
+        "12-11 09:29:27.207  1444  1781 I am_proc_start: [0,11836,10135,com.kingfisheruav.uavbase.v3,service,{com.kingfisheruav.uavbase.v3/dji.open.pilot.client.ClientService}]"
+      ],
+      "deviceLog": [
+        "2026-12-11 09:29:27.324 +0800 elapsed_ms=1331351 app_start version=2.0.6 pid=11836",
+        "2026-12-11 09:29:27.341 +0800 elapsed_ms=1331367 pilot_link state=UNINITIALIZED session=0 pid=11836",
+        "2026-12-11 09:29:28.036 +0800 elapsed_ms=1332062 pilot_link state=DISCONNECT session=0 pid=11836",
+        "2026-12-11 09:29:28.239 +0800 elapsed_ms=1332266 pilot_link state=CONNECTED session=1 pid=11836",
+        "2026-12-11 09:29:29.320 +0800 elapsed_ms=1333347 methane_session_start session=1 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:29:29.766 +0800 elapsed_ms=1333793 methane_first_dual_sample session=1 port=PORT_1 elapsed=441",
+        "2026-12-11 09:29:29.769 +0800 elapsed_ms=1333796 methane_first_render session=1 elapsedRealtime=1333794 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "fixed",
+      "scenario": "cold",
+      "round": 2,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796952575.649",
+      "mainPidBefore": null,
+      "mainPidAfter": "12408",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 727,
+      "dualSampleMs": 6332,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [
+        "12-11 09:29:35.911  1444  1781 I am_proc_start: [0,12408,10135,com.kingfisheruav.uavbase.v3,service,{com.kingfisheruav.uavbase.v3/dji.open.pilot.client.ClientService}]"
+      ],
+      "deviceLog": [
+        "2026-12-11 09:29:36.020 +0800 elapsed_ms=1340047 app_start version=2.0.6 pid=12408",
+        "2026-12-11 09:29:36.031 +0800 elapsed_ms=1340058 pilot_link state=UNINITIALIZED session=0 pid=12408",
+        "2026-12-11 09:29:36.741 +0800 elapsed_ms=1340768 pilot_link state=DISCONNECT session=0 pid=12408",
+        "2026-12-11 09:29:36.958 +0800 elapsed_ms=1340985 pilot_link state=CONNECTED session=1 pid=12408",
+        "2026-12-11 09:29:38.032 +0800 elapsed_ms=1342059 methane_session_start session=1 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:29:41.981 +0800 elapsed_ms=1346007 methane_first_dual_sample session=1 port=PORT_1 elapsed=3945",
+        "2026-12-11 09:29:41.985 +0800 elapsed_ms=1346011 methane_first_render session=1 elapsedRealtime=1346008 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "fixed",
+      "scenario": "cold",
+      "round": 3,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796952588.065",
+      "mainPidBefore": null,
+      "mainPidAfter": "13050",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 695,
+      "dualSampleMs": 3047,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [
+        "12-11 09:29:48.293  1444  1781 I am_proc_start: [0,13050,10135,com.kingfisheruav.uavbase.v3,service,{com.kingfisheruav.uavbase.v3/dji.open.pilot.client.ClientService}]"
+      ],
+      "deviceLog": [
+        "2026-12-11 09:29:48.407 +0800 elapsed_ms=1352434 app_start version=2.0.6 pid=13050",
+        "2026-12-11 09:29:48.415 +0800 elapsed_ms=1352442 pilot_link state=UNINITIALIZED session=0 pid=13050",
+        "2026-12-11 09:29:49.102 +0800 elapsed_ms=1353129 pilot_link state=DISCONNECT session=0 pid=13050",
+        "2026-12-11 09:29:49.326 +0800 elapsed_ms=1353353 pilot_link state=CONNECTED session=1 pid=13050",
+        "2026-12-11 09:29:50.466 +0800 elapsed_ms=1354493 methane_session_start session=1 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:29:51.112 +0800 elapsed_ms=1355139 methane_first_dual_sample session=1 port=PORT_1 elapsed=639",
+        "2026-12-11 09:29:51.117 +0800 elapsed_ms=1355144 methane_first_render session=1 elapsedRealtime=1355140 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "fixed",
+      "scenario": "cold",
+      "round": 4,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796952597.268",
+      "mainPidBefore": null,
+      "mainPidAfter": "13613",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 739,
+      "dualSampleMs": 6181,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [
+        "12-11 09:29:57.519  1444  1781 I am_proc_start: [0,13613,10135,com.kingfisheruav.uavbase.v3,service,{com.kingfisheruav.uavbase.v3/dji.open.pilot.client.ClientService}]"
+      ],
+      "deviceLog": [
+        "2026-12-11 09:29:57.635 +0800 elapsed_ms=1361661 app_start version=2.0.6 pid=13613",
+        "2026-12-11 09:29:57.648 +0800 elapsed_ms=1361675 pilot_link state=UNINITIALIZED session=0 pid=13613",
+        "2026-12-11 09:29:58.385 +0800 elapsed_ms=1362411 pilot_link state=DISCONNECT session=0 pid=13613",
+        "2026-12-11 09:29:58.555 +0800 elapsed_ms=1362582 pilot_link state=CONNECTED session=1 pid=13613",
+        "2026-12-11 09:29:59.648 +0800 elapsed_ms=1363675 methane_session_start session=1 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:30:03.449 +0800 elapsed_ms=1367475 methane_first_dual_sample session=1 port=PORT_1 elapsed=3796",
+        "2026-12-11 09:30:03.451 +0800 elapsed_ms=1367478 methane_first_render session=1 elapsedRealtime=1367476 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "fixed",
+      "scenario": "cold",
+      "round": 5,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796952609.597",
+      "mainPidBefore": null,
+      "mainPidAfter": "14267",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 724,
+      "dualSampleMs": 2775,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [
+        "12-11 09:30:09.856  1444  1781 I am_proc_start: [0,14267,10135,com.kingfisheruav.uavbase.v3,service,{com.kingfisheruav.uavbase.v3/dji.open.pilot.client.ClientService}]"
+      ],
+      "deviceLog": [
+        "2026-12-11 09:30:09.962 +0800 elapsed_ms=1373989 app_start version=2.0.6 pid=14267",
+        "2026-12-11 09:30:09.972 +0800 elapsed_ms=1373999 pilot_link state=UNINITIALIZED session=0 pid=14267",
+        "2026-12-11 09:30:10.664 +0800 elapsed_ms=1374691 pilot_link state=DISCONNECT session=0 pid=14267",
+        "2026-12-11 09:30:10.890 +0800 elapsed_ms=1374917 pilot_link state=CONNECTED session=1 pid=14267",
+        "2026-12-11 09:30:11.958 +0800 elapsed_ms=1375985 methane_session_start session=1 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:30:12.372 +0800 elapsed_ms=1376398 methane_first_dual_sample session=1 port=PORT_1 elapsed=407",
+        "2026-12-11 09:30:12.376 +0800 elapsed_ms=1376403 methane_first_render session=1 elapsedRealtime=1376400 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "fixed",
+      "scenario": "warm",
+      "round": 1,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796952620.154",
+      "mainPidBefore": "14267",
+      "mainPidAfter": "14267",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 734,
+      "dualSampleMs": 2287,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [],
+      "deviceLog": [
+        "2026-12-11 09:30:20.458 +0800 elapsed_ms=1384485 pilot_link state=CONNECTED session=2 pid=14267",
+        "2026-12-11 09:30:21.468 +0800 elapsed_ms=1385494 methane_session_start session=2 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:30:22.441 +0800 elapsed_ms=1386468 methane_first_dual_sample session=2 port=PORT_1 elapsed=959",
+        "2026-12-11 09:30:22.443 +0800 elapsed_ms=1386470 methane_first_render session=2 elapsedRealtime=1386469 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "fixed",
+      "scenario": "warm",
+      "round": 2,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796952656.918",
+      "mainPidBefore": "14267",
+      "mainPidAfter": "14267",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 736,
+      "dualSampleMs": 1666,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [],
+      "deviceLog": [
+        "2026-12-11 09:30:57.230 +0800 elapsed_ms=1421257 pilot_link state=CONNECTED session=3 pid=14267",
+        "2026-12-11 09:30:58.239 +0800 elapsed_ms=1422266 methane_session_start session=3 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:30:58.584 +0800 elapsed_ms=1422611 methane_first_dual_sample session=3 port=PORT_1 elapsed=340",
+        "2026-12-11 09:30:58.590 +0800 elapsed_ms=1422616 methane_first_render session=3 elapsedRealtime=1422612 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "fixed",
+      "scenario": "warm",
+      "round": 3,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796952664.614",
+      "mainPidBefore": "14267",
+      "mainPidAfter": "14267",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 722,
+      "dualSampleMs": 1958,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [],
+      "deviceLog": [
+        "2026-12-11 09:31:04.924 +0800 elapsed_ms=1428951 pilot_link state=CONNECTED session=4 pid=14267",
+        "2026-12-11 09:31:05.935 +0800 elapsed_ms=1429962 methane_session_start session=4 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:31:06.572 +0800 elapsed_ms=1430598 methane_first_dual_sample session=4 port=PORT_1 elapsed=632",
+        "2026-12-11 09:31:06.574 +0800 elapsed_ms=1430600 methane_first_render session=4 elapsedRealtime=1430599 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "fixed",
+      "scenario": "warm",
+      "round": 4,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796952674.459",
+      "mainPidBefore": "14267",
+      "mainPidAfter": "14267",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 736,
+      "dualSampleMs": 2362,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [],
+      "deviceLog": [
+        "2026-12-11 09:31:14.764 +0800 elapsed_ms=1438791 pilot_link state=CONNECTED session=5 pid=14267",
+        "2026-12-11 09:31:15.786 +0800 elapsed_ms=1439813 methane_session_start session=5 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:31:16.821 +0800 elapsed_ms=1440848 methane_first_dual_sample session=5 port=PORT_1 elapsed=1026",
+        "2026-12-11 09:31:16.828 +0800 elapsed_ms=1440855 methane_first_render session=5 elapsedRealtime=1440849 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "fixed",
+      "scenario": "warm",
+      "round": 5,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796952682.701",
+      "mainPidBefore": "14267",
+      "mainPidAfter": "14267",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 741,
+      "dualSampleMs": 1866,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [],
+      "deviceLog": [
+        "2026-12-11 09:31:23.005 +0800 elapsed_ms=1447032 pilot_link state=CONNECTED session=6 pid=14267",
+        "2026-12-11 09:31:24.013 +0800 elapsed_ms=1448040 methane_session_start session=6 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:31:24.567 +0800 elapsed_ms=1448594 methane_first_dual_sample session=6 port=PORT_1 elapsed=552",
+        "2026-12-11 09:31:24.570 +0800 elapsed_ms=1448597 methane_first_render session=6 elapsedRealtime=1448595 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "fixed",
+      "scenario": "stopped",
+      "round": 1,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796952692.860",
+      "mainPidBefore": null,
+      "mainPidAfter": "17400",
+      "packageStoppedBefore": true,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 727,
+      "dualSampleMs": 2976,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [
+        "12-11 09:31:33.118  1444  1781 I am_proc_start: [0,17400,10135,com.kingfisheruav.uavbase.v3,service,{com.kingfisheruav.uavbase.v3/dji.open.pilot.client.ClientService}]"
+      ],
+      "deviceLog": [
+        "2026-12-11 09:31:33.219 +0800 elapsed_ms=1457246 app_start version=2.0.6 pid=17400",
+        "2026-12-11 09:31:33.230 +0800 elapsed_ms=1457257 pilot_link state=UNINITIALIZED session=0 pid=17400",
+        "2026-12-11 09:31:33.916 +0800 elapsed_ms=1457943 pilot_link state=DISCONNECT session=0 pid=17400",
+        "2026-12-11 09:31:34.118 +0800 elapsed_ms=1458145 pilot_link state=CONNECTED session=1 pid=17400",
+        "2026-12-11 09:31:35.189 +0800 elapsed_ms=1459215 methane_session_start session=1 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:31:35.836 +0800 elapsed_ms=1459862 methane_first_dual_sample session=1 port=PORT_1 elapsed=645",
+        "2026-12-11 09:31:35.840 +0800 elapsed_ms=1459867 methane_first_render session=1 elapsedRealtime=1459864 ch4=1 cd=1"
+      ]
+    },
+    {
+      "build": "fixed",
+      "scenario": "cold-recorded",
+      "round": 1,
+      "passed": true,
+      "deviceTimeBeforeTap": "1796952914.066",
+      "mainPidBefore": null,
+      "mainPidAfter": "23452",
+      "packageStoppedBefore": false,
+      "pilotBoundToClientService": true,
+      "bindingObservedMs": 710,
+      "dualSampleMs": 6181,
+      "projectActivityResumes": [],
+      "projectForegroundService": false,
+      "pilotManagementInFront": true,
+      "processStartEvents": [
+        "12-11 09:35:14.318  1444  1781 I am_proc_start: [0,23452,10135,com.kingfisheruav.uavbase.v3,service,{com.kingfisheruav.uavbase.v3/dji.open.pilot.client.ClientService}]"
+      ],
+      "deviceLog": [
+        "2026-12-11 09:35:14.430 +0800 elapsed_ms=1678457 app_start version=2.0.6 pid=23452",
+        "2026-12-11 09:35:14.442 +0800 elapsed_ms=1678469 pilot_link state=UNINITIALIZED session=0 pid=23452",
+        "2026-12-11 09:35:15.142 +0800 elapsed_ms=1679169 pilot_link state=DISCONNECT session=0 pid=23452",
+        "2026-12-11 09:35:15.363 +0800 elapsed_ms=1679390 pilot_link state=CONNECTED session=1 pid=23452",
+        "2026-12-11 09:35:16.442 +0800 elapsed_ms=1680468 methane_session_start session=1 recovery=true sdk=5.21.0 pilot=root-develop-40135",
+        "2026-12-11 09:35:20.247 +0800 elapsed_ms=1684274 methane_first_dual_sample session=1 port=PORT_1 elapsed=3804",
+        "2026-12-11 09:35:20.249 +0800 elapsed_ms=1684276 methane_first_render session=1 elapsedRealtime=1684275 ch4=1 cd=1"
+      ]
+    }
+  ],
+  "recentTaskRemoval": [
+    {
+      "tag": "baseline",
+      "beforePID": "32755",
+      "afterPID": "32755",
+      "session": 1,
+      "removedAt": "1796952378.958",
+      "elapsedSeconds": 139,
+      "bound": true,
+      "projectForegroundService": false,
+      "top": "    mResumedActivity: ActivityRecord{75a412c u0 com.dji.industry.pilot/.pluginmanagement.PluginManagementActivity t65}",
+      "events": [
+        "2026-12-11 09:26:16.046 +0800 elapsed_ms=1140073 MainActivity start"
+      ],
+      "liveReports": 0
+    },
+    {
+      "tag": "candidate",
+      "beforePID": "17400",
+      "afterPID": "17400",
+      "session": 1,
+      "removedAt": "1796952702.212",
+      "elapsedSeconds": 113,
+      "bound": true,
+      "projectForegroundService": false,
+      "top": "    mResumedActivity: ActivityRecord{51a652e u0 com.dji.industry.pilot/.pluginmanagement.PluginManagementActivity t65}",
+      "events": [
+        "2026-12-11 09:31:37.568 +0800 elapsed_ms=1461595 MainActivity start",
+        "2026-12-11 09:32:35.366 +0800 elapsed_ms=1519393 methane_status session=1 port=PORT_1 elapsed=60178 phase=LIVE raw=7541 bytes=483574 frames=52 complete=52 control=6 empty=0 invalidIdentity=0 parseErrors=0 attempts=0 generation=3",
+        "2026-12-11 09:33:35.431 +0800 elapsed_ms=1579458 methane_status session=1 port=PORT_1 elapsed=120243 phase=LIVE raw=14153 bytes=981214 frames=106 complete=106 control=12 empty=0 invalidIdentity=0 parseErrors=0 attempts=0 generation=3"
+      ],
+      "liveReports": 2
+    }
+  ],
+  "disabledObservation": {
+    "offFrom": "1796952836.358",
+    "offLog": "2026-12-11 09:33:59.716 +0800 elapsed_ms=1603743 pilot_link state=DISCONNECT session=0 pid=17400",
+    "observationSeconds": 69,
+    "bindingAbsentChecks": 17,
+    "state": "off",
+    "newReceiveEvents": 0,
+    "top": "    mResumedActivity: ActivityRecord{51a652e u0 com.dji.industry.pilot/.pluginmanagement.PluginManagementActivity t65}"
+  },
+  "restored": {
+    "OriginalHash": "9F2E003579964A8D92D8739374759CD15F64274BA0A3DB1370E973D159D3F5EF",
+    "switch": "on",
+    "restoredPID": "26389",
+    "bound": true,
+    "front": "    mResumedActivity: ActivityRecord{5f0fd83 u0 com.dji.industry.pilot/.home.NewHomeActivity t65}",
+    "events": [
+      "2026-12-11 09:37:00.134 +0800 elapsed_ms=1784161 app_start version=2.0.6 pid=26389",
+      "2026-12-11 09:37:02.795 +0800 elapsed_ms=1786822 methane_first_dual_sample session=1 port=PORT_1 elapsed=431",
+      "2026-12-11 09:37:02.799 +0800 elapsed_ms=1786825 methane_first_render session=1 elapsedRealtime=1786824 ch4=1 cd=1"
+    ]
+  }
+}

@@ -571,7 +571,9 @@
     <string name="floatWindowsMsgIsEmpty">Payload msg is empty</string>
 
     <!-- Pilot plugin management display information (default/fallback language) -->
-    <string name="dji_open_pilot_plugin_name">CH4 Assistant</string>
+    <string name="app_name_label" translatable="false">CH4 Assistant</string>
+    <string name="plugin_app_title" translatable="false">@string/app_name_label</string>
+    <string name="dji_open_pilot_plugin_name" translatable="false">@string/app_name_label</string>
     <string name="dji_open_pilot_plugin_developer">BLV TECH</string>
     <string name="dji_open_pilot_plugin_description">Multi-gas Detection</string>
     <string name="preview_waiting_for_gimbal">Gimbal video paused. Waiting for the stream to resume.</string>

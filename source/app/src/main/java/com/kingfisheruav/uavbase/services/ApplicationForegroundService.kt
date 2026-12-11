@@ -16,7 +16,6 @@ import com.kingfisheruav.uavbase.ZkApplication
 import com.kingfisheruav.uavbase.models.dto.PayloadDTO
 import com.kingfisheruav.uavbase.repository.FlightRepository
 import com.kingfisheruav.uavbase.repository.MsgSyncRepository
-import com.kingfisheruav.uavbase.repository.PayloadRepository
 import com.kingfisheruav.uavbase.utils.AppLog
 import com.kingfisheruav.uavbase.utils.ConstantUtil
 import com.kingfisheruav.uavbase.utils.ConstantUtil.NOTIFICATION_CHANNEL_ID
@@ -50,9 +49,6 @@ class ApplicationForegroundService:Service() {
 
     @Inject
     lateinit var mqttManager: MqttManager
-
-    @Inject
-    lateinit var payloadRepository: PayloadRepository
 
     @Inject
     lateinit var uavProductHandleService: UavProductHandleService
@@ -187,11 +183,6 @@ class ApplicationForegroundService:Service() {
         if (exitCleanupDone) return
         exitCleanupDone = true
         runCatching {
-            payloadRepository.shutdownForAppExit()
-        }.onFailure {
-            AppLog.e(TAG, "payload shutdown on app exit failure: ${it.message}", it)
-        }
-        runCatching {
             mqttManager.shutdownForAppExit()
         }.onFailure {
             AppLog.e(TAG, "mqtt shutdown on app exit failure: ${it.message}", it)
@@ -234,7 +225,8 @@ class ApplicationForegroundService:Service() {
     fun createNotification():Notification{
         // 创建通知
         val channelName = NOTIFICATION_CHANNEL_NAME
-        val notificationText = "Ch4 Assistant run in background"
+        val appName = getString(R.string.app_name_label)
+        val notificationText = "$appName is running in the background"
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
@@ -251,7 +243,7 @@ class ApplicationForegroundService:Service() {
 
         // 创建通知
         return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
-            .setContentTitle("Ch4 Assistant")
+            .setContentTitle(appName)
             .setContentText(notificationText)
             .setSmallIcon(R.drawable.uav_icon_v3)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT) // 设置通知优先级

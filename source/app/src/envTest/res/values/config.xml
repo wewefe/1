@@ -6,8 +6,6 @@
     <string name="amap_key" translatable="false">REPLACE_ME</string>
     <string name="app_env" translatable="false">test</string>
     <!--    应用名称-->
-    <string name="app_name_label" translatable="false">CH4 Assistant</string>
-    <string name="plugin_app_title" translatable="false">CH4 Assistant</string>
 
     <!--    本地环境、测试环境-->
 

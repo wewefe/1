@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import com.kingfisheruav.uavbase.utils.PilotActivityTracker
 import com.kingfisheruav.uavbase.utils.AppLog
 import com.kingfisheruav.uavbase.utils.LogUtil
+import com.kingfisheruav.uavbase.utils.safeRun
 import com.kingfisheruav.uavbase.utils.ConfigConstant
 import com.tencent.bugly.crashreport.CrashReport
 import dagger.hilt.android.HiltAndroidApp
@@ -237,8 +238,7 @@ class ZkApplication: Application() {
         ConfigConstant.initServerConfig(applicationContext)
         GeoidManager.getInstance().init(this)
 
-        // Pilot can launch just its client service, without the activity/foreground service that
-        // would normally instantiate the payload repository. Only activate it for a real Pilot link.
+        // Pilot and the app's foreground service share the payload listeners in the main process.
         val isMainProcess = if (android.os.Build.VERSION.SDK_INT >= 28) {
             getProcessName() == applicationInfo.processName
         } else {
@@ -249,8 +249,14 @@ class ZkApplication: Application() {
         }
         if (isMainProcess) {
             CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-                msdkRepository.pilotSession.collect { session ->
-                    if (session != 0L) pilotPayload.get().startRuntime("Pilot connected")
+                msdkRepository.payloadRuntimeRequired.collect { required ->
+                    if (required) {
+                        msdkRepository.checkAndRegisterSDK()
+                        pilotPayload.get().startRuntime("Pilot or project telemetry")
+                    } else {
+                        safeRun("ZkApplication/stopPayloadRuntime") { pilotPayload.get().stopRuntime() }
+                        msdkRepository.setRegisterState(false)
+                    }
                 }
             }
         }
